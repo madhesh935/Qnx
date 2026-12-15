@@ -132,3 +132,9 @@ See `scripts/run-tests.sh`. Backend: `backend/tests/` (engines, toolchain+SSH, A
 * `system_probe` on the target: `nto_version=800`, 2 CPUs, `timer_period_ns=1000000` (**1 ms system tick**), `clock_monotonic_res_ns=1000000`, FIFO/RR priorities 1..253.
 * **Caveat — not hardware numbers:** the guest runs under QEMU **software emulation (TCG)** on a Windows host; these figures reflect emulation and the 1 ms tick as well as QNX scheduling, and say nothing about real hardware. Why the latency floor sits near 1 ms (the tick) is consistent with the data but a tick-size experiment has not been run.
 * Still NOT verified: aarch64le, Raspberry Pi 5 hardware, QEMU with hardware acceleration, Virtual Lab page launching the VM.
+
+## Update 2026-12-15 (deploy via UI-registered target) — execution #42
+* After restarting the app, the QNX VM target `qnx-qemu-x86_64` (127.0.0.1:2222, key auth, host key pinned) appeared in the UI as connected and identified as `x86pc · QNX`; the "Run on device" dialog correctly warns that QNX images have no compiler and points to Build & Deploy.
+* Build #28 of the migrated Arduino sketch (`esp`, qcc x86_64, with the corrected `pl_report_failure` text) was deployed and run on the VM: SFTP upload, `chmod 755`, execute. Recorded as execution #42, provenance `qnx-device`. The run is marked `failed` only because the program's `loop()` never exits and the 10 s timeout fired; it did not crash. `pidin` showed it sleeping in `NANOSLEEP` (the `delay(1000)` replacement) until it was stopped with `slay esp`.
+* stderr (captured from the target): `pinMode failed: operation not supported by this HAL backend (no such peripheral or driver) (code -95)` and the same for `digitalWrite` — no GPIO exists on QNX x86 under QEMU, and the HAL reports that instead of pretending.
+* This run was started from a script (`start_deploy` in the backend); the UI's own *Deploy & run* button was not exercised in this session.
