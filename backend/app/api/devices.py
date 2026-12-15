@@ -5,6 +5,7 @@ from fastapi import APIRouter, HTTPException, WebSocket
 from ..communication.serial_bridge import bridge
 from ..models.schemas import SerialConfirm, TargetIn, TargetTest
 from ..services import devices, targets
+from ..utils.wsauth import guard
 
 router = APIRouter()
 
@@ -72,5 +73,7 @@ def forget_host_key(tid: int):
 
 @router.websocket("/ws/serial")
 async def ws_serial(ws: WebSocket, port: str, baud: int = 115200):
+    if not await guard(ws):
+        return
     await ws.accept()
     await bridge(ws, port, baud)

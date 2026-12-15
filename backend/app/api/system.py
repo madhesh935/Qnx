@@ -12,6 +12,7 @@ from ..database import db
 from ..services import environment
 from ..toolchains import REGISTRY
 from ..utils import events, secrets as sec
+from ..utils.wsauth import guard
 
 router = APIRouter()
 START = time.time()
@@ -64,6 +65,8 @@ def put_settings(s: SettingsIn):
 
 @router.websocket("/ws/events")
 async def ws_events(ws: WebSocket):
+    if not await guard(ws):
+        return
     await ws.accept()
     q, hist = events.subscribe(asyncio.get_running_loop())
     # A receive task notices client disconnects (and server shutdown) so this handler can never hang the process.

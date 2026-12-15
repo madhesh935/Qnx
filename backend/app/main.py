@@ -9,7 +9,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 
 from . import config
-from .api import builds, devices, engines, lab_reports, projects, realtime, system
+from .api import access, builds, devices, engines, hardware_api, lab_reports, projects, realtime, system
 from .database import db
 
 TOKEN = os.environ.get("POCKETLINK_TOKEN")
@@ -22,7 +22,12 @@ from contextlib import asynccontextmanager
 async def lifespan(_app: FastAPI):
     config.ensure_dirs()
     db.init_db()
+    from .devices import discovery
+    from .remote_access.ssh_manager import ssh
+    discovery.watcher.start()
     yield
+    discovery.watcher.stop()
+    ssh.disconnect_all()
 
 
 app = FastAPI(title="PocketLink backend", version=config.APP_VERSION, lifespan=lifespan)
@@ -44,11 +49,32 @@ async def guard(request: Request, call_next):
     return await call_next(request)
 
 
-for r in (system, devices, projects, engines, builds, realtime, lab_reports):
+for r in (system, devices, projects, engines, builds, realtime, lab_reports, access, hardware_api):
     app.include_router(r.router, prefix="/api" if r is not system else "/api")
 # WebSocket routes live on the same routers; expose them at /ws/* too
 app.include_router(system.router, include_in_schema=False)
 app.include_router(devices.router, include_in_schema=False)
+app.include_router(access.router, include_in_schema=False)  # exposes /ws/terminal, /ws/vnc at the root
+
+
+def _install_error_handlers() -> None:
+    """Map service-layer exceptions to JSON errors: {detail: {code?, message}} with the right HTTP status."""
+    from .hardware import gpio_manager, i2c_manager, pwm_manager, spi_manager, uart_manager
+    from .provisioning import os_configuration, package_manager, service_manager
+    from .remote_access.sftp_manager import FileError
+    from .remote_access.ssh_manager import SSHError
+
+    def mk(status_attr: str, msg_attr: str):
+        async def h(_req, exc):
+            return JSONResponse({"detail": getattr(exc, msg_attr)}, status_code=getattr(exc, status_attr))
+        return h
+    app.add_exception_handler(SSHError, lambda _r, e: JSONResponse({"detail": {"code": e.code, "message": e.message, **e.extra}}, status_code=e.status))
+    for cls in (FileError, gpio_manager.GpioError, pwm_manager.PwmError, uart_manager.UartError, i2c_manager.I2cError, spi_manager.SpiError, package_manager.PkgError,
+                service_manager.ServiceError, os_configuration.ProvisionError):
+        app.add_exception_handler(cls, mk("status", "msg"))
+
+
+_install_error_handlers()
 
 
 def _parent_alive(pid: int) -> bool:

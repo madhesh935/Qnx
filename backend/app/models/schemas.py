@@ -18,6 +18,8 @@ class TargetIn(BaseModel):
     target_type: Literal["qnx_qemu", "qnx_rpi5", "qnx_other", "linux"] = "qnx_qemu"
     profile_id: str | None = None
     remote_dir: str = "/tmp/pocketlink"
+    board_id: str | None = None
+    connection_type: Literal["usb-ethernet", "ethernet", "wifi", "qnx-ssh", "other"] | None = None
 
 
 class TargetTest(BaseModel):

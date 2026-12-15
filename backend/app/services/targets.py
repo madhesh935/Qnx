@@ -52,7 +52,8 @@ def public(t: db.Target) -> dict[str, Any]:
     return {"id": t.id, "name": t.name, "host": t.host, "port": t.port, "username": t.username, "auth_method": t.auth_method,
             "key_path": t.key_path, "has_secret": bool(t.secret_enc), "expected_arch": t.expected_arch, "target_type": t.target_type,
             "profile_id": t.profile_id, "remote_dir": t.remote_dir, "host_key_fingerprint": t.host_key_fingerprint,
-            "host_key_type": t.host_key_type, "last_test": t.last_test, "created_at": t.created_at.isoformat()}
+            "host_key_type": t.host_key_type, "last_test": t.last_test, "board_id": t.board_id, "connection_type": t.connection_type,
+            "last_connected_at": t.last_connected_at, "created_at": t.created_at.isoformat()}
 
 
 def list_targets() -> list[dict]:

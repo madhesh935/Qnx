@@ -43,6 +43,9 @@ class Target(Base):
     host_key_fingerprint: Mapped[str | None] = mapped_column(String(200), nullable=True)
     host_key_type: Mapped[str | None] = mapped_column(String(40), nullable=True)
     last_test: Mapped[Any] = mapped_column(JSON, nullable=True)
+    board_id: Mapped[str | None] = mapped_column(String(60), nullable=True)          # key into hardware_profiles/device_matrix.json
+    connection_type: Mapped[str | None] = mapped_column(String(30), nullable=True)   # usb-ethernet | ethernet | wifi | qnx-ssh | other
+    last_connected_at: Mapped[str | None] = mapped_column(String(40), nullable=True)
     created_at: Mapped[dt.datetime] = mapped_column(DateTime(timezone=True), default=_now)
 
 
@@ -86,7 +89,20 @@ def init_db() -> None:
     config.ensure_dirs()
     _engine = create_engine(f"sqlite:///{config.DB_PATH}", connect_args={"check_same_thread": False})
     Base.metadata.create_all(_engine)
+    _migrate(_engine)
     _Session = sessionmaker(_engine, expire_on_commit=False)
+
+
+def _migrate(engine) -> None:
+    """Add columns introduced after the first release to existing SQLite files (create_all never alters tables)."""
+    from sqlalchemy import text
+    wanted = {"targets": {"board_id": "VARCHAR(60)", "connection_type": "VARCHAR(30)", "last_connected_at": "VARCHAR(40)"}}
+    with engine.begin() as c:
+        for table, cols in wanted.items():
+            have = {r[1] for r in c.execute(text(f"PRAGMA table_info({table})"))}
+            for name, typ in cols.items():
+                if name not in have:
+                    c.execute(text(f"ALTER TABLE {table} ADD COLUMN {name} {typ}"))
 
 
 @contextmanager

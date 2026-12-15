@@ -1,0 +1,1239 @@
+{
+ "schema_version": 1,
+ "description": "Capability matrix. All statuses are documentation-derived reference data; PocketLink verifies what it can at runtime and shows runtime evidence separately.",
+ "status_values": [
+  "supported",
+  "supported_with_setup",
+  "unsupported",
+  "unknown"
+ ],
+ "devices": [
+  {
+   "id": "rpi5",
+   "name": "Raspberry Pi 5",
+   "category": "sbc",
+   "vendor": "Raspberry Pi",
+   "architecture": "aarch64",
+   "operating_system": "Raspberry Pi OS / Linux",
+   "connections": {
+    "usb_gadget_ethernet": {
+     "status": "unsupported",
+     "note": "The Pi 5 USB-C port is a power input; USB device (gadget) mode is not an officially documented feature. Use Ethernet, Wi-Fi or the UART debug connector."
+    },
+    "usb_serial": {
+     "status": "unsupported",
+     "note": "Not a serial device; UART console needs a USB-UART adapter on the header."
+    },
+    "ssh": {
+     "status": "supported_with_setup",
+     "note": "Enable SSH (sshd) on the OS."
+    },
+    "sftp": {
+     "status": "supported",
+     "note": "Provided by OpenSSH."
+    },
+    "vnc_desktop": {
+     "status": "supported_with_setup",
+     "note": "Raspberry Pi OS Desktop (Wayland) provides WayVNC; Lite has no desktop."
+    },
+    "uart_console": {
+     "status": "supported_with_setup",
+     "note": "Via GPIO header UART and a USB-serial adapter; must be enabled."
+    }
+   },
+   "features": {
+    "gpio_control": {
+     "status": "supported_with_setup",
+     "note": "Needs pinctrl / libgpiod / raspi-gpio on the device."
+    },
+    "gpio_backends": [
+     "pinctrl",
+     "libgpiod"
+    ],
+    "header_pins": 40,
+    "native_adc": false,
+    "adc_note": "Raspberry Pi has no general-purpose ADC inputs; use an external ADC (I2C/SPI) exposed through IIO.",
+    "pwm": {
+     "status": "supported_with_setup",
+     "note": "Hardware PWM via dtoverlay (pwm-2chan); sysfs pwmchip."
+    },
+    "package_manager": "apt",
+    "hardware_monitor": {
+     "status": "supported",
+     "note": "/proc, thermal zones, vcgencmd where present."
+    },
+    "terminal": {
+     "status": "supported",
+     "note": "SSH shell."
+    },
+    "gpio_notes": "RPi.GPIO and raspi-gpio do NOT work on Pi 5 (RP1 chip); use pinctrl, libgpiod or gpiozero with the lgpio backend."
+   },
+   "usb_ids": [],
+   "toolchain": "qnx|linux",
+   "notes": [
+    "QNX 8.0 can run on Pi 5 (see QNX profile); this entry is Raspberry Pi OS."
+   ],
+   "basis": "static-reference (documentation); not verified on hardware by PocketLink"
+  },
+  {
+   "id": "rpi4",
+   "name": "Raspberry Pi 4 / 400 / CM4",
+   "category": "sbc",
+   "vendor": "Raspberry Pi",
+   "architecture": "aarch64",
+   "operating_system": "Raspberry Pi OS / Linux",
+   "connections": {
+    "usb_gadget_ethernet": {
+     "status": "supported_with_setup",
+     "note": "USB-C port can run in device mode: enable dwc2 (dtoverlay=dwc2,dr_mode=peripheral) and a g_ether/ECM gadget; the port also powers the Pi. Needs a data-capable cable."
+    },
+    "usb_serial": {
+     "status": "unsupported",
+     "note": "Not a serial device; UART console needs a USB-UART adapter on the header."
+    },
+    "ssh": {
+     "status": "supported_with_setup",
+     "note": "Enable SSH (sshd) on the OS."
+    },
+    "sftp": {
+     "status": "supported",
+     "note": "Provided by OpenSSH."
+    },
+    "vnc_desktop": {
+     "status": "supported_with_setup",
+     "note": "Desktop images: RealVNC server or WayVNC; Lite has no desktop."
+    },
+    "uart_console": {
+     "status": "supported_with_setup",
+     "note": "Via GPIO header UART and a USB-serial adapter; must be enabled."
+    }
+   },
+   "features": {
+    "gpio_control": {
+     "status": "supported_with_setup",
+     "note": "Needs pinctrl / libgpiod / raspi-gpio on the device."
+    },
+    "gpio_backends": [
+     "pinctrl",
+     "raspi-gpio",
+     "libgpiod"
+    ],
+    "header_pins": 40,
+    "native_adc": false,
+    "adc_note": "Raspberry Pi has no general-purpose ADC inputs; use an external ADC (I2C/SPI) exposed through IIO.",
+    "pwm": {
+     "status": "supported_with_setup",
+     "note": "Hardware PWM via dtoverlay pwm / pwm-2chan."
+    },
+    "package_manager": "apt",
+    "hardware_monitor": {
+     "status": "supported",
+     "note": "/proc, thermal zones, vcgencmd where present."
+    },
+    "terminal": {
+     "status": "supported",
+     "note": "SSH shell."
+    }
+   },
+   "usb_ids": [],
+   "toolchain": null,
+   "notes": [],
+   "basis": "static-reference (documentation); not verified on hardware by PocketLink"
+  },
+  {
+   "id": "rpi3",
+   "name": "Raspberry Pi 3 (A+/B/B+)",
+   "category": "sbc",
+   "vendor": "Raspberry Pi",
+   "architecture": "aarch64/armv7",
+   "operating_system": "Raspberry Pi OS / Linux",
+   "connections": {
+    "usb_gadget_ethernet": {
+     "status": "unknown",
+     "note": "Model dependent: only the 3A+ exposes a USB OTG-capable port (the 3B/3B+ USB-A ports are host-only behind a hub). Verify your exact variant."
+    },
+    "usb_serial": {
+     "status": "unsupported",
+     "note": "Not a serial device; UART console needs a USB-UART adapter on the header."
+    },
+    "ssh": {
+     "status": "supported_with_setup",
+     "note": "Enable SSH (sshd) on the OS."
+    },
+    "sftp": {
+     "status": "supported",
+     "note": "Provided by OpenSSH."
+    },
+    "vnc_desktop": {
+     "status": "supported_with_setup",
+     "note": "Desktop images: RealVNC server / x11vnc; Lite has no desktop."
+    },
+    "uart_console": {
+     "status": "supported_with_setup",
+     "note": "Via GPIO header UART and a USB-serial adapter; must be enabled."
+    }
+   },
+   "features": {
+    "gpio_control": {
+     "status": "supported_with_setup",
+     "note": "Needs pinctrl / libgpiod / raspi-gpio on the device."
+    },
+    "gpio_backends": [
+     "pinctrl",
+     "raspi-gpio",
+     "libgpiod"
+    ],
+    "header_pins": 40,
+    "native_adc": false,
+    "adc_note": "Raspberry Pi has no general-purpose ADC inputs; use an external ADC (I2C/SPI) exposed through IIO.",
+    "pwm": {
+     "status": "supported_with_setup",
+     "note": "Hardware PWM via dtoverlay pwm."
+    },
+    "package_manager": "apt",
+    "hardware_monitor": {
+     "status": "supported",
+     "note": "/proc, thermal zones, vcgencmd where present."
+    },
+    "terminal": {
+     "status": "supported",
+     "note": "SSH shell."
+    }
+   },
+   "usb_ids": [],
+   "toolchain": null,
+   "notes": [],
+   "basis": "static-reference (documentation); not verified on hardware by PocketLink"
+  },
+  {
+   "id": "rpi_zero",
+   "name": "Raspberry Pi Zero / Zero W / Zero 2 W",
+   "category": "sbc",
+   "vendor": "Raspberry Pi",
+   "architecture": "armv6/aarch64",
+   "operating_system": "Raspberry Pi OS / Linux",
+   "connections": {
+    "usb_gadget_ethernet": {
+     "status": "supported_with_setup",
+     "note": "The micro-USB data port (not the power port) supports gadget mode: dtoverlay=dwc2 + modules-load=dwc2,g_ether. Needs a data-capable cable."
+    },
+    "usb_serial": {
+     "status": "unsupported",
+     "note": "Not a serial device; UART console needs a USB-UART adapter on the header."
+    },
+    "ssh": {
+     "status": "supported_with_setup",
+     "note": "Enable SSH (sshd) on the OS."
+    },
+    "sftp": {
+     "status": "supported",
+     "note": "Provided by OpenSSH."
+    },
+    "vnc_desktop": {
+     "status": "supported_with_setup",
+     "note": "Zero (ARMv6) is slow with a desktop; Lite images have no desktop. Zero 2 W copes better."
+    },
+    "uart_console": {
+     "status": "supported_with_setup",
+     "note": "Via GPIO header UART and a USB-serial adapter; must be enabled."
+    }
+   },
+   "features": {
+    "gpio_control": {
+     "status": "supported_with_setup",
+     "note": "Needs pinctrl / libgpiod / raspi-gpio on the device."
+    },
+    "gpio_backends": [
+     "pinctrl",
+     "raspi-gpio",
+     "libgpiod"
+    ],
+    "header_pins": 40,
+    "native_adc": false,
+    "adc_note": "Raspberry Pi has no general-purpose ADC inputs; use an external ADC (I2C/SPI) exposed through IIO.",
+    "pwm": {
+     "status": "supported_with_setup",
+     "note": "Hardware PWM via dtoverlay pwm."
+    },
+    "package_manager": "apt",
+    "hardware_monitor": {
+     "status": "supported",
+     "note": "/proc, thermal zones, vcgencmd where present."
+    },
+    "terminal": {
+     "status": "supported",
+     "note": "SSH shell."
+    }
+   },
+   "usb_ids": [],
+   "toolchain": null,
+   "notes": [],
+   "basis": "static-reference (documentation); not verified on hardware by PocketLink"
+  },
+  {
+   "id": "beaglebone_black",
+   "name": "BeagleBone Black",
+   "category": "sbc",
+   "vendor": "BeagleBoard.org",
+   "architecture": "armv7",
+   "operating_system": "Debian Linux",
+   "connections": {
+    "usb_gadget_ethernet": {
+     "status": "supported_with_setup",
+     "note": "Official Debian images expose usb0 (RNDIS/ECM) over the mini-USB port, typically 192.168.7.2 (host side 192.168.7.1)."
+    },
+    "usb_serial": {
+     "status": "supported_with_setup",
+     "note": "Image also exposes a USB serial gadget (ttyGS0) on some images."
+    },
+    "ssh": {
+     "status": "supported",
+     "note": "sshd enabled on stock images."
+    },
+    "sftp": {
+     "status": "supported",
+     "note": "OpenSSH."
+    },
+    "vnc_desktop": {
+     "status": "supported_with_setup",
+     "note": "Only if a desktop environment and VNC server are installed."
+    },
+    "uart_console": {
+     "status": "supported",
+     "note": "3.3 V debug header."
+    }
+   },
+   "features": {
+    "gpio_control": {
+     "status": "supported_with_setup",
+     "note": "Via libgpiod / sysfs; header differs from Raspberry Pi."
+    },
+    "gpio_backends": [
+     "libgpiod"
+    ],
+    "header_pins": 92,
+    "native_adc": true,
+    "adc_note": "Has 7 native 12-bit ADC inputs (1.8 V max) via IIO.",
+    "pwm": {
+     "status": "supported_with_setup",
+     "note": "eHRPWM via /sys/class/pwm"
+    },
+    "package_manager": "apt",
+    "hardware_monitor": {
+     "status": "supported",
+     "note": "/proc based."
+    },
+    "terminal": {
+     "status": "supported",
+     "note": "SSH shell."
+    }
+   },
+   "usb_ids": [
+    {
+     "vid": "1d6b",
+     "pid": "0104",
+     "note": "Linux Multifunction Composite Gadget (BeagleBone default)"
+    }
+   ],
+   "toolchain": null,
+   "notes": [],
+   "basis": "static-reference (documentation); not verified on hardware by PocketLink"
+  },
+  {
+   "id": "jetson",
+   "name": "NVIDIA Jetson (Nano / Xavier / Orin dev kits)",
+   "category": "sbc",
+   "vendor": "NVIDIA",
+   "architecture": "aarch64",
+   "operating_system": "Ubuntu (JetPack / L4T)",
+   "connections": {
+    "usb_gadget_ethernet": {
+     "status": "supported_with_setup",
+     "note": "Dev kits expose a USB device-mode network (l4tbr0) over the micro-USB/USB-C port, typically 192.168.55.1 on the device. Model/JetPack dependent."
+    },
+    "usb_serial": {
+     "status": "supported_with_setup",
+     "note": "Device mode also presents a serial console on some dev kits."
+    },
+    "ssh": {
+     "status": "supported",
+     "note": "sshd on JetPack images."
+    },
+    "sftp": {
+     "status": "supported",
+     "note": "OpenSSH."
+    },
+    "vnc_desktop": {
+     "status": "supported_with_setup",
+     "note": "Ubuntu desktop: enable Desktop Sharing (vino) or x11vnc."
+    },
+    "uart_console": {
+     "status": "supported",
+     "note": "Debug UART header."
+    }
+   },
+   "features": {
+    "gpio_control": {
+     "status": "supported_with_setup",
+     "note": "Jetson.GPIO library / libgpiod; header is 40-pin Pi-compatible but mapping differs."
+    },
+    "gpio_backends": [
+     "libgpiod"
+    ],
+    "header_pins": 40,
+    "native_adc": false,
+    "adc_note": "No general-purpose ADC on the 40-pin header of dev kits.",
+    "pwm": {
+     "status": "supported_with_setup",
+     "note": "Hardware PWM via pinmux/jetson-io."
+    },
+    "package_manager": "apt",
+    "hardware_monitor": {
+     "status": "supported",
+     "note": "/proc, tegrastats where present."
+    },
+    "terminal": {
+     "status": "supported",
+     "note": "SSH shell."
+    }
+   },
+   "usb_ids": [],
+   "toolchain": null,
+   "notes": [],
+   "basis": "static-reference (documentation); not verified on hardware by PocketLink"
+  },
+  {
+   "id": "linux_sbc",
+   "name": "Other Linux single-board computer",
+   "category": "sbc",
+   "vendor": "various",
+   "architecture": "varies",
+   "operating_system": "Linux",
+   "connections": {
+    "usb_gadget_ethernet": {
+     "status": "unknown",
+     "note": "Depends on the SoC USB controller and kernel gadget support."
+    },
+    "usb_serial": {
+     "status": "unknown",
+     "note": "Depends."
+    },
+    "ssh": {
+     "status": "supported_with_setup",
+     "note": "Needs sshd."
+    },
+    "sftp": {
+     "status": "supported_with_setup",
+     "note": "Needs OpenSSH sftp-server."
+    },
+    "vnc_desktop": {
+     "status": "unknown",
+     "note": "Only if a graphical session and VNC server exist."
+    },
+    "uart_console": {
+     "status": "unknown",
+     "note": "Depends."
+    }
+   },
+   "features": {
+    "gpio_control": {
+     "status": "supported_with_setup",
+     "note": "libgpiod (gpiodetect/gpioget/gpioset) if installed."
+    },
+    "gpio_backends": [
+     "libgpiod"
+    ],
+    "native_adc": null,
+    "package_manager": "auto-detect",
+    "hardware_monitor": {
+     "status": "supported",
+     "note": "/proc based."
+    },
+    "terminal": {
+     "status": "supported",
+     "note": "SSH shell."
+    }
+   },
+   "usb_ids": [],
+   "toolchain": null,
+   "notes": [],
+   "basis": "static-reference (documentation); not verified on hardware by PocketLink"
+  },
+  {
+   "id": "esp32",
+   "name": "ESP32 (WROOM/WROVER)",
+   "category": "mcu",
+   "vendor": "various",
+   "architecture": "mcu",
+   "operating_system": "bare metal / RTOS",
+   "connections": {
+    "usb_gadget_ethernet": {
+     "status": "unsupported",
+     "note": "Microcontroller: no USB Ethernet gadget networking; use USB serial."
+    },
+    "usb_serial": {
+     "status": "supported",
+     "note": "Via USB-UART bridge chip (CP210x/CH340)."
+    },
+    "ssh": {
+     "status": "unsupported",
+     "note": "No SSH server."
+    },
+    "sftp": {
+     "status": "unsupported",
+     "note": "No SFTP."
+    },
+    "vnc_desktop": {
+     "status": "unsupported",
+     "note": "No graphical desktop."
+    },
+    "uart_console": {
+     "status": "supported",
+     "note": "Serial console/bootloader over USB-UART."
+    }
+   },
+   "features": {
+    "gpio_control": {
+     "status": "supported_with_setup",
+     "note": "Only through firmware you flash (e.g. a serial command protocol)."
+    },
+    "gpio_backends": [],
+    "native_adc": null,
+    "package_manager": null,
+    "hardware_monitor": {
+     "status": "unsupported",
+     "note": "No /proc or shell on the device."
+    },
+    "terminal": {
+     "status": "supported_with_setup",
+     "note": "Serial console only (firmware must provide a REPL/shell)."
+    }
+   },
+   "usb_ids": [
+    {
+     "vid": "10c4",
+     "pid": "ea60",
+     "note": "CP210x USB-UART bridge (common on ESP32 dev boards)"
+    },
+    {
+     "vid": "1a86",
+     "pid": "7523",
+     "note": "CH340 USB-UART bridge (common)"
+    }
+   ],
+   "toolchain": "esp32",
+   "notes": [
+    "USB VID/PID only identifies the bridge chip or bootloader, never the exact board; confirm manually."
+   ],
+   "basis": "static-reference (documentation); not verified on hardware by PocketLink"
+  },
+  {
+   "id": "esp32_s3",
+   "name": "ESP32-S3",
+   "category": "mcu",
+   "vendor": "various",
+   "architecture": "mcu",
+   "operating_system": "bare metal / RTOS",
+   "connections": {
+    "usb_gadget_ethernet": {
+     "status": "unsupported",
+     "note": "Microcontroller: no USB Ethernet gadget networking; use USB serial."
+    },
+    "usb_serial": {
+     "status": "supported",
+     "note": "Native USB CDC / USB-Serial-JTAG on many boards."
+    },
+    "ssh": {
+     "status": "unsupported",
+     "note": "No SSH server."
+    },
+    "sftp": {
+     "status": "unsupported",
+     "note": "No SFTP."
+    },
+    "vnc_desktop": {
+     "status": "unsupported",
+     "note": "No graphical desktop."
+    },
+    "uart_console": {
+     "status": "supported",
+     "note": "Serial console/bootloader over USB-UART."
+    }
+   },
+   "features": {
+    "gpio_control": {
+     "status": "supported_with_setup",
+     "note": "Only through firmware you flash (e.g. a serial command protocol)."
+    },
+    "gpio_backends": [],
+    "native_adc": null,
+    "package_manager": null,
+    "hardware_monitor": {
+     "status": "unsupported",
+     "note": "No /proc or shell on the device."
+    },
+    "terminal": {
+     "status": "supported_with_setup",
+     "note": "Serial console only (firmware must provide a REPL/shell)."
+    }
+   },
+   "usb_ids": [
+    {
+     "vid": "303a",
+     "pid": "1001",
+     "note": "Espressif USB-Serial/JTAG (native)"
+    }
+   ],
+   "toolchain": "esp32",
+   "notes": [
+    "USB VID/PID only identifies the bridge chip or bootloader, never the exact board; confirm manually."
+   ],
+   "basis": "static-reference (documentation); not verified on hardware by PocketLink"
+  },
+  {
+   "id": "esp8266",
+   "name": "ESP8266",
+   "category": "mcu",
+   "vendor": "various",
+   "architecture": "mcu",
+   "operating_system": "bare metal / RTOS",
+   "connections": {
+    "usb_gadget_ethernet": {
+     "status": "unsupported",
+     "note": "Microcontroller: no USB Ethernet gadget networking; use USB serial."
+    },
+    "usb_serial": {
+     "status": "supported",
+     "note": "Via USB-UART bridge."
+    },
+    "ssh": {
+     "status": "unsupported",
+     "note": "No SSH server."
+    },
+    "sftp": {
+     "status": "unsupported",
+     "note": "No SFTP."
+    },
+    "vnc_desktop": {
+     "status": "unsupported",
+     "note": "No graphical desktop."
+    },
+    "uart_console": {
+     "status": "supported",
+     "note": "Serial console/bootloader over USB-UART."
+    }
+   },
+   "features": {
+    "gpio_control": {
+     "status": "supported_with_setup",
+     "note": "Only through firmware you flash (e.g. a serial command protocol)."
+    },
+    "gpio_backends": [],
+    "native_adc": null,
+    "package_manager": null,
+    "hardware_monitor": {
+     "status": "unsupported",
+     "note": "No /proc or shell on the device."
+    },
+    "terminal": {
+     "status": "supported_with_setup",
+     "note": "Serial console only (firmware must provide a REPL/shell)."
+    }
+   },
+   "usb_ids": [
+    {
+     "vid": "10c4",
+     "pid": "ea60",
+     "note": "CP210x bridge"
+    },
+    {
+     "vid": "1a86",
+     "pid": "7523",
+     "note": "CH340 bridge"
+    }
+   ],
+   "toolchain": "arduino",
+   "notes": [
+    "USB VID/PID only identifies the bridge chip or bootloader, never the exact board; confirm manually."
+   ],
+   "basis": "static-reference (documentation); not verified on hardware by PocketLink"
+  },
+  {
+   "id": "arduino_uno",
+   "name": "Arduino Uno",
+   "category": "mcu",
+   "vendor": "various",
+   "architecture": "mcu",
+   "operating_system": "bare metal / RTOS",
+   "connections": {
+    "usb_gadget_ethernet": {
+     "status": "unsupported",
+     "note": "Microcontroller: no USB Ethernet gadget networking; use USB serial."
+    },
+    "usb_serial": {
+     "status": "supported",
+     "note": "ATmega16U2 USB-serial."
+    },
+    "ssh": {
+     "status": "unsupported",
+     "note": "No SSH server."
+    },
+    "sftp": {
+     "status": "unsupported",
+     "note": "No SFTP."
+    },
+    "vnc_desktop": {
+     "status": "unsupported",
+     "note": "No graphical desktop."
+    },
+    "uart_console": {
+     "status": "supported",
+     "note": "Serial console/bootloader over USB-UART."
+    }
+   },
+   "features": {
+    "gpio_control": {
+     "status": "supported_with_setup",
+     "note": "Only through firmware you flash (e.g. a serial command protocol)."
+    },
+    "gpio_backends": [],
+    "native_adc": null,
+    "package_manager": null,
+    "hardware_monitor": {
+     "status": "unsupported",
+     "note": "No /proc or shell on the device."
+    },
+    "terminal": {
+     "status": "supported_with_setup",
+     "note": "Serial console only (firmware must provide a REPL/shell)."
+    }
+   },
+   "usb_ids": [
+    {
+     "vid": "2341",
+     "pid": "0043",
+     "note": "Arduino Uno R3"
+    },
+    {
+     "vid": "2341",
+     "pid": "0001",
+     "note": "Arduino Uno"
+    }
+   ],
+   "toolchain": "arduino",
+   "notes": [
+    "USB VID/PID only identifies the bridge chip or bootloader, never the exact board; confirm manually."
+   ],
+   "basis": "static-reference (documentation); not verified on hardware by PocketLink"
+  },
+  {
+   "id": "arduino_mega",
+   "name": "Arduino Mega 2560",
+   "category": "mcu",
+   "vendor": "various",
+   "architecture": "mcu",
+   "operating_system": "bare metal / RTOS",
+   "connections": {
+    "usb_gadget_ethernet": {
+     "status": "unsupported",
+     "note": "Microcontroller: no USB Ethernet gadget networking; use USB serial."
+    },
+    "usb_serial": {
+     "status": "supported",
+     "note": "ATmega16U2 USB-serial."
+    },
+    "ssh": {
+     "status": "unsupported",
+     "note": "No SSH server."
+    },
+    "sftp": {
+     "status": "unsupported",
+     "note": "No SFTP."
+    },
+    "vnc_desktop": {
+     "status": "unsupported",
+     "note": "No graphical desktop."
+    },
+    "uart_console": {
+     "status": "supported",
+     "note": "Serial console/bootloader over USB-UART."
+    }
+   },
+   "features": {
+    "gpio_control": {
+     "status": "supported_with_setup",
+     "note": "Only through firmware you flash (e.g. a serial command protocol)."
+    },
+    "gpio_backends": [],
+    "native_adc": null,
+    "package_manager": null,
+    "hardware_monitor": {
+     "status": "unsupported",
+     "note": "No /proc or shell on the device."
+    },
+    "terminal": {
+     "status": "supported_with_setup",
+     "note": "Serial console only (firmware must provide a REPL/shell)."
+    }
+   },
+   "usb_ids": [
+    {
+     "vid": "2341",
+     "pid": "0042",
+     "note": "Arduino Mega 2560"
+    }
+   ],
+   "toolchain": "arduino",
+   "notes": [
+    "USB VID/PID only identifies the bridge chip or bootloader, never the exact board; confirm manually."
+   ],
+   "basis": "static-reference (documentation); not verified on hardware by PocketLink"
+  },
+  {
+   "id": "stm32",
+   "name": "STM32 (ST-LINK / Nucleo / VCP)",
+   "category": "mcu",
+   "vendor": "various",
+   "architecture": "mcu",
+   "operating_system": "bare metal / RTOS",
+   "connections": {
+    "usb_gadget_ethernet": {
+     "status": "unsupported",
+     "note": "Microcontroller: no USB Ethernet gadget networking; use USB serial."
+    },
+    "usb_serial": {
+     "status": "supported",
+     "note": "ST-LINK virtual COM port or native USB CDC."
+    },
+    "ssh": {
+     "status": "unsupported",
+     "note": "No SSH server."
+    },
+    "sftp": {
+     "status": "unsupported",
+     "note": "No SFTP."
+    },
+    "vnc_desktop": {
+     "status": "unsupported",
+     "note": "No graphical desktop."
+    },
+    "uart_console": {
+     "status": "supported",
+     "note": "Serial console/bootloader over USB-UART."
+    }
+   },
+   "features": {
+    "gpio_control": {
+     "status": "supported_with_setup",
+     "note": "Only through firmware you flash (e.g. a serial command protocol)."
+    },
+    "gpio_backends": [],
+    "native_adc": null,
+    "package_manager": null,
+    "hardware_monitor": {
+     "status": "unsupported",
+     "note": "No /proc or shell on the device."
+    },
+    "terminal": {
+     "status": "supported_with_setup",
+     "note": "Serial console only (firmware must provide a REPL/shell)."
+    }
+   },
+   "usb_ids": [
+    {
+     "vid": "0483",
+     "pid": "374b",
+     "note": "ST-LINK/V2-1 (Nucleo)"
+    },
+    {
+     "vid": "0483",
+     "pid": "5740",
+     "note": "STM32 Virtual COM Port"
+    },
+    {
+     "vid": "0483",
+     "pid": "df11",
+     "note": "STM32 DFU bootloader"
+    }
+   ],
+   "toolchain": null,
+   "notes": [
+    "USB VID/PID only identifies the bridge chip or bootloader, never the exact board; confirm manually."
+   ],
+   "basis": "static-reference (documentation); not verified on hardware by PocketLink"
+  },
+  {
+   "id": "rpi_pico",
+   "name": "Raspberry Pi Pico / RP2040 boards",
+   "category": "mcu",
+   "vendor": "various",
+   "architecture": "mcu",
+   "operating_system": "bare metal / RTOS",
+   "connections": {
+    "usb_gadget_ethernet": {
+     "status": "unsupported",
+     "note": "Microcontroller: no USB Ethernet gadget networking; use USB serial."
+    },
+    "usb_serial": {
+     "status": "supported",
+     "note": "USB CDC serial (firmware dependent); BOOTSEL exposes a mass-storage drive."
+    },
+    "ssh": {
+     "status": "unsupported",
+     "note": "No SSH server."
+    },
+    "sftp": {
+     "status": "unsupported",
+     "note": "No SFTP."
+    },
+    "vnc_desktop": {
+     "status": "unsupported",
+     "note": "No graphical desktop."
+    },
+    "uart_console": {
+     "status": "supported",
+     "note": "Serial console/bootloader over USB-UART."
+    }
+   },
+   "features": {
+    "gpio_control": {
+     "status": "supported_with_setup",
+     "note": "Only through firmware you flash (e.g. a serial command protocol)."
+    },
+    "gpio_backends": [],
+    "native_adc": null,
+    "package_manager": null,
+    "hardware_monitor": {
+     "status": "unsupported",
+     "note": "No /proc or shell on the device."
+    },
+    "terminal": {
+     "status": "supported_with_setup",
+     "note": "Serial console only (firmware must provide a REPL/shell)."
+    }
+   },
+   "usb_ids": [
+    {
+     "vid": "2e8a",
+     "pid": "000a",
+     "note": "Pico SDK/MicroPython CDC"
+    },
+    {
+     "vid": "2e8a",
+     "pid": "0003",
+     "note": "RP2 Boot (BOOTSEL mass storage)"
+    }
+   ],
+   "toolchain": null,
+   "notes": [
+    "USB VID/PID only identifies the bridge chip or bootloader, never the exact board; confirm manually."
+   ],
+   "basis": "static-reference (documentation); not verified on hardware by PocketLink"
+  },
+  {
+   "id": "rp2350",
+   "name": "RP2350 boards (Pico 2)",
+   "category": "mcu",
+   "vendor": "various",
+   "architecture": "mcu",
+   "operating_system": "bare metal / RTOS",
+   "connections": {
+    "usb_gadget_ethernet": {
+     "status": "unsupported",
+     "note": "Microcontroller: no USB Ethernet gadget networking; use USB serial."
+    },
+    "usb_serial": {
+     "status": "supported",
+     "note": "USB CDC serial; BOOTSEL mass storage."
+    },
+    "ssh": {
+     "status": "unsupported",
+     "note": "No SSH server."
+    },
+    "sftp": {
+     "status": "unsupported",
+     "note": "No SFTP."
+    },
+    "vnc_desktop": {
+     "status": "unsupported",
+     "note": "No graphical desktop."
+    },
+    "uart_console": {
+     "status": "supported",
+     "note": "Serial console/bootloader over USB-UART."
+    }
+   },
+   "features": {
+    "gpio_control": {
+     "status": "supported_with_setup",
+     "note": "Only through firmware you flash (e.g. a serial command protocol)."
+    },
+    "gpio_backends": [],
+    "native_adc": null,
+    "package_manager": null,
+    "hardware_monitor": {
+     "status": "unsupported",
+     "note": "No /proc or shell on the device."
+    },
+    "terminal": {
+     "status": "supported_with_setup",
+     "note": "Serial console only (firmware must provide a REPL/shell)."
+    }
+   },
+   "usb_ids": [
+    {
+     "vid": "2e8a",
+     "pid": "000f",
+     "note": "RP2350 Boot (BOOTSEL)"
+    },
+    {
+     "vid": "2e8a",
+     "pid": "0009",
+     "note": "Pico SDK CDC"
+    }
+   ],
+   "toolchain": null,
+   "notes": [
+    "USB VID/PID only identifies the bridge chip or bootloader, never the exact board; confirm manually."
+   ],
+   "basis": "static-reference (documentation); not verified on hardware by PocketLink"
+  },
+  {
+   "id": "qnx8",
+   "name": "QNX Neutrino 8.0 target",
+   "category": "rtos",
+   "vendor": "various",
+   "architecture": "varies",
+   "operating_system": "qnx8",
+   "connections": {
+    "usb_gadget_ethernet": {
+     "status": "unknown",
+     "note": "SSH/SFTP only if the image enables sshd (not default everywhere); serial console via devc-ser*."
+    },
+    "usb_serial": {
+     "status": "supported_with_setup",
+     "note": "SSH/SFTP only if the image enables sshd (not default everywhere); serial console via devc-ser*."
+    },
+    "ssh": {
+     "status": "supported_with_setup",
+     "note": "SSH/SFTP only if the image enables sshd (not default everywhere); serial console via devc-ser*."
+    },
+    "sftp": {
+     "status": "supported_with_setup",
+     "note": "Needs an SFTP subsystem."
+    },
+    "vnc_desktop": {
+     "status": "unsupported",
+     "note": "No desktop is assumed."
+    },
+    "uart_console": {
+     "status": "supported",
+     "note": "Serial console."
+    }
+   },
+   "features": {
+    "gpio_control": {
+     "status": "unsupported",
+     "note": "No generic GPIO API assumed."
+    },
+    "gpio_backends": [],
+    "native_adc": null,
+    "package_manager": null,
+    "hardware_monitor": {
+     "status": "supported_with_setup",
+     "note": "QNX uses pidin/hogs/showmem (parsed best-effort); embedded Linux uses /proc."
+    },
+    "terminal": {
+     "status": "supported_with_setup",
+     "note": "SSH/SFTP only if the image enables sshd (not default everywhere); serial console via devc-ser*."
+    }
+   },
+   "usb_ids": [],
+   "toolchain": "qnx",
+   "notes": [],
+   "basis": "static-reference (documentation); not verified on hardware by PocketLink"
+  },
+  {
+   "id": "freertos",
+   "name": "FreeRTOS (on an MCU)",
+   "category": "rtos",
+   "vendor": "various",
+   "architecture": "varies",
+   "operating_system": "freertos",
+   "connections": {
+    "usb_gadget_ethernet": {
+     "status": "unknown",
+     "note": "Not a device itself: appears as a serial console of the MCU running it."
+    },
+    "usb_serial": {
+     "status": "supported_with_setup",
+     "note": "Not a device itself: appears as a serial console of the MCU running it."
+    },
+    "ssh": {
+     "status": "unsupported",
+     "note": "Not a device itself: appears as a serial console of the MCU running it."
+    },
+    "sftp": {
+     "status": "unsupported",
+     "note": "Needs an SFTP subsystem."
+    },
+    "vnc_desktop": {
+     "status": "unsupported",
+     "note": "No desktop is assumed."
+    },
+    "uart_console": {
+     "status": "supported",
+     "note": "Serial console."
+    }
+   },
+   "features": {
+    "gpio_control": {
+     "status": "unsupported",
+     "note": "No generic GPIO API assumed."
+    },
+    "gpio_backends": [],
+    "native_adc": null,
+    "package_manager": null,
+    "hardware_monitor": {
+     "status": "unsupported",
+     "note": "QNX uses pidin/hogs/showmem (parsed best-effort); embedded Linux uses /proc."
+    },
+    "terminal": {
+     "status": "supported_with_setup",
+     "note": "Not a device itself: appears as a serial console of the MCU running it."
+    }
+   },
+   "usb_ids": [],
+   "toolchain": null,
+   "notes": [],
+   "basis": "static-reference (documentation); not verified on hardware by PocketLink"
+  },
+  {
+   "id": "zephyr",
+   "name": "Zephyr RTOS (on an MCU)",
+   "category": "rtos",
+   "vendor": "various",
+   "architecture": "varies",
+   "operating_system": "zephyr",
+   "connections": {
+    "usb_gadget_ethernet": {
+     "status": "unknown",
+     "note": "Serial shell (if CONFIG_SHELL) over USB CDC/UART; flash with west."
+    },
+    "usb_serial": {
+     "status": "supported_with_setup",
+     "note": "Serial shell (if CONFIG_SHELL) over USB CDC/UART; flash with west."
+    },
+    "ssh": {
+     "status": "unsupported",
+     "note": "Serial shell (if CONFIG_SHELL) over USB CDC/UART; flash with west."
+    },
+    "sftp": {
+     "status": "unsupported",
+     "note": "Needs an SFTP subsystem."
+    },
+    "vnc_desktop": {
+     "status": "unsupported",
+     "note": "No desktop is assumed."
+    },
+    "uart_console": {
+     "status": "supported",
+     "note": "Serial console."
+    }
+   },
+   "features": {
+    "gpio_control": {
+     "status": "unsupported",
+     "note": "No generic GPIO API assumed."
+    },
+    "gpio_backends": [],
+    "native_adc": null,
+    "package_manager": null,
+    "hardware_monitor": {
+     "status": "unsupported",
+     "note": "QNX uses pidin/hogs/showmem (parsed best-effort); embedded Linux uses /proc."
+    },
+    "terminal": {
+     "status": "supported_with_setup",
+     "note": "Serial shell (if CONFIG_SHELL) over USB CDC/UART; flash with west."
+    }
+   },
+   "usb_ids": [],
+   "toolchain": null,
+   "notes": [],
+   "basis": "static-reference (documentation); not verified on hardware by PocketLink"
+  },
+  {
+   "id": "embedded_linux",
+   "name": "Embedded Linux (generic)",
+   "category": "rtos",
+   "vendor": "various",
+   "architecture": "varies",
+   "operating_system": "embedded_linux",
+   "connections": {
+    "usb_gadget_ethernet": {
+     "status": "unknown",
+     "note": "SSH if enabled; otherwise serial console."
+    },
+    "usb_serial": {
+     "status": "supported_with_setup",
+     "note": "SSH if enabled; otherwise serial console."
+    },
+    "ssh": {
+     "status": "supported_with_setup",
+     "note": "SSH if enabled; otherwise serial console."
+    },
+    "sftp": {
+     "status": "supported_with_setup",
+     "note": "Needs an SFTP subsystem."
+    },
+    "vnc_desktop": {
+     "status": "unknown",
+     "note": "No desktop is assumed."
+    },
+    "uart_console": {
+     "status": "supported",
+     "note": "Serial console."
+    }
+   },
+   "features": {
+    "gpio_control": {
+     "status": "supported_with_setup",
+     "note": "No generic GPIO API assumed."
+    },
+    "gpio_backends": [],
+    "native_adc": null,
+    "package_manager": null,
+    "hardware_monitor": {
+     "status": "supported_with_setup",
+     "note": "QNX uses pidin/hogs/showmem (parsed best-effort); embedded Linux uses /proc."
+    },
+    "terminal": {
+     "status": "supported_with_setup",
+     "note": "SSH if enabled; otherwise serial console."
+    }
+   },
+   "usb_ids": [],
+   "toolchain": null,
+   "notes": [],
+   "basis": "static-reference (documentation); not verified on hardware by PocketLink"
+  }
+ ],
+ "generic_usb_ids": [
+  {
+   "vid": "0525",
+   "pid": "a4a2",
+   "note": "Linux-USB Ethernet/RNDIS Gadget (default g_ether ids) - typical of a Raspberry Pi in gadget mode"
+  },
+  {
+   "vid": "1d6b",
+   "pid": "0104",
+   "note": "Linux Multifunction Composite Gadget"
+  },
+  {
+   "vid": "0955",
+   "pid": null,
+   "note": "NVIDIA (Jetson recovery/device mode)"
+  }
+ ]
+}
