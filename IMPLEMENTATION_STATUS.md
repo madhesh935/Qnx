@@ -73,8 +73,12 @@ and integrated (QNX adapter, SSH terminal and SFTP work against QNX targets that
 |---|---|
 | Backend pytest: now **73 tests** (35+ new device-access tests against a real local `sshd`, a real PTY, real Xvfb + `x11vnc`, real `apt`, real `/proc`) | ✅ 73 passed |
 | Frontend `tsc --noEmit`, `vite build` | ✅ |
-| Electron + Playwright e2e of every new page against the same real services | see "Extension UI end-to-end" below |
+| Electron + Playwright e2e of every new page against the same real services | ✅ 15/15 steps (below) |
 | Anything needing a real Raspberry Pi / BeagleBone / Jetson / MCU / USB cable | ⛔ **not verified** (no USB bus in the test container) |
+
+### Extension UI end-to-end (Electron + Playwright under Xvfb; real sshd, real Xvfb+x11vnc, labelled `pinctrl` double)
+Dashboard cards with capability-filtered actions → USB wizard (Pi 5 shown as *unsupported*, matrix) → Remote Terminal (host-key trust, real PTY, `echo e2e-$((6*7))` output, 0600 session log) → Remote Desktop (detection `ready`, noVNC connected, 1024-px canvas through the SSH tunnel) → File Explorer (browse, open in Monaco, *Save & run* output) → Hardware Monitor (live charts) → GPIO (backend `pinctrl`, driving GPIO17 requires acknowledging the confirmation dialog, state read back = 1, power pin refused) → Peripherals (I2C/ADC honest "none present") → Package/Service (real apt list; "systemd is not available") → Pi Connect (not installed + guidance) → OS Provisioning preview → Code Workspace *Run on device* (compile & run Hello on the device) → existing QNX pages (Build & Deploy, Real-Time Analyzer, IPC Inspector) still render → Settings audit log shows `device.connect`. **0 page errors**; the only console error is the expected 409 that triggers the host-key prompt.
+Bugs found by the tests/e2e and fixed in this phase: gadget-without-interface guidance never shown (wrong field checked), VNC detection missed servers on systems without `ss`/`netstat` (now reads `/proc/net/tcp`), `~` not expanded in remote project directories, terminal output pump raised after the client left, Modal did not close on Escape.
 
 ## Phase status
 | # | Phase | Status |

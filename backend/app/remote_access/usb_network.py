@@ -128,7 +128,7 @@ def setup_instructions(board_id: str) -> dict[str, Any]:
     g = d["connections"]["usb_gadget_ethernet"]
     steps: list[str] = []
     if g["status"] == "unsupported":
-        steps = [g["note"], "Use Ethernet or Wi-Fi + SSH, or a USB-UART serial console, to reach this device.", "PocketLink does not attempt gadget mode on devices whose hardware does not provide it."]
+        steps = ["Use Ethernet or Wi-Fi + SSH, or a USB-UART serial console, to reach this device.", "PocketLink does not attempt gadget mode on devices whose hardware does not provide it."]
     elif board_id in ("rpi4", "rpi_zero", "rpi3"):
         steps = [
             "Use a USB cable that carries DATA (many cheap cables are power-only).",
