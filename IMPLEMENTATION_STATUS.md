@@ -143,3 +143,11 @@ See `scripts/run-tests.sh`. Backend: `backend/tests/` (engines, toolchain+SSH, A
 * **Bug (fixed):** redeploying while the previous copy of the program was still running failed with `OSError: Failure` at the SFTP step (execution #50): QNX refuses to overwrite a running executable. Verified against the VM: overwriting the running binary fails; uploading under a temporary name and renaming over it succeeds and leaves the old process running. `deploy.py` now uploads to `<name>.pl-new`, `chmod`s, then `posix_rename`s over the target (and removes the temp file if the rename fails). Re-verified on the VM with the old copy still running (execution #51).
 * **Known limitation:** when a run times out, PocketLink stops waiting for output but does **not** kill the remote process; a never-exiting program keeps running on the target until stopped manually (e.g. `slay <name>` in the Remote Terminal). Not changed.
 * The UI *Deploy & run* flow itself was exercised by the user (executions #48 and #50); #51 and the retest were driven from the backend.
+
+## Update 2026-12-15 (real hardware) — Arduino Uno blink, flashed and verified over USB serial
+* Hardware: Arduino Uno R3 on COM11 (USB 2341:0043); `arduino-cli` 1.6.0 identified it as `arduino:avr:uno` with core `arduino:avr` 1.8.8.
+* PocketLink's Arduino adapter **built** (`arduino-cli compile`, 2044 bytes / 6 % flash, exit 0, build #65) and **flashed** (`arduino-cli upload`, exit 0) the sketch `examples/uno_blink/uno_blink.ino` (the project name must match the `.ino` name; it was built as project `uno-blink`).
+* **Evidence from the board itself** (serial, 9600 baud, read after the upload): `PocketLink blink: started`, then `LED ON` / `LED OFF` alternating at 1.0 s intervals for 7 s. The physical LED was not observed by the assistant — the serial output proves the firmware is running and executing the `digitalWrite` calls, not that the LED lit.
+* Not QNX: the Uno has no OS. The QNX x86 VM has no GPIO, so real LED control on QNX would need a QNX image and GPIO driver on real hardware (e.g. Raspberry Pi 5) — still unverified.
+* Flashing replaced whatever program was on the board; no backup was taken.
+* Not verified: Build/Upload through the UI buttons for this project (driven from the backend script); ESP32 / ESP-IDF flow.
