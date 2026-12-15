@@ -40,7 +40,7 @@ round-trip times **on the target**, and produce evidence-based engineering repor
 ## Quick start
 
 ```bash
-scripts/setup.sh              # Windows: scripts\setup.bat   (venv + pip + npm)
+scripts/setup.sh              # Windows: scripts\setup.bat   (venv + pip + npm; tested with Python 3.13/3.14 and Node 22/24)
 scripts/start.sh              # Windows: scripts\start.bat   (builds UI, opens the desktop app)
 ```
 Electron starts the Python backend on a random localhost port with a per-run auth token, waits for
@@ -48,18 +48,51 @@ Electron starts the Python backend on a random localhost port with a per-run aut
 
 Browser/dev mode: `scripts/start.sh backend` and, in another shell, `cd frontend && npm run dev`.
 
-### Using QNX
-1. Install QNX SDP 8.0 (free non-commercial license from qnx.com) — PocketLink never redistributes it.
-2. Either `source ~/qnx800/qnxsdp-env.sh` before starting PocketLink, or set the SDP directory in **Settings**.
-3. Register a target in **Device Manager** (QEMU image via `mkqnximage`, or a Raspberry Pi 5 QNX image) and run *Test connection*.
-4. Build with `qcc -Vgcc_ntox86_64` / `-Vgcc_ntoaarch64le`, deploy and run, then use **Real-Time Analyzer** / **IPC Inspector**.
+### Using QNX 8.0
+PocketLink never ships or redistributes QNX; you install the SDP with your own (free non-commercial) licence.
+
+1. **Install the SDP.** Get a myQNX account and the free non-commercial licence at [qnx.com/getqnx](https://qnx.com/getqnx), install the
+   *QNX Software Center*, and from inside it install **QNX Software Development Platform 8.0** (default location `C:\Users\<you>\qnx800`
+   on Windows; use a path without spaces). Include the x86_64 and aarch64le targets.
+2. **Point PocketLink at it.** Either initialise your shell with `qnxsdp-env.bat` / `source ~/qnx800/qnxsdp-env.sh` before starting PocketLink, or
+   set the SDP directory in **Settings** (PocketLink sources the env script itself and gives the result to `qcc`). Check **Overview**: it lists
+   `gcc_ntox86_64` / `gcc_ntoaarch64le` when found.
+3. **Get a target.** Either a QEMU image or a board:
+   ```powershell
+   winget install SoftwareFreedomConservancy.QEMU                       # QEMU for Windows
+   ssh-keygen -t ed25519 -f ~/.ssh/pocketlink_qnx -N ''   # key for the VM; run in Git Bash (PowerShell 5.1 mangles an empty -N "")
+   mkqnximage --type=qemu --arch=x86_64 --ssh-ident=<path>/pocketlink_qnx.pub --noprompt --build   # after qnxsdp-env.bat
+   ```
+   `mkqnximage` cannot start QEMU with networking on Windows, so boot the image yourself with user-mode networking, e.g.
+   `qemu-system-x86_64 -accel tcg -cpu max -smp 2 -m 1G -drive file=output/disk-qemu.vmdk,if=ide -kernel output/ifs.bin
+   -netdev user,id=n0,hostfwd=tcp:127.0.0.1:2222-:22 -device virtio-net-pci,netdev=n0 -object rng-builtin,id=r0 -device virtio-rng-pci,rng=r0
+   -display none -serial file:console.log`. Wait for `---> Starting sshd` in the console log.
+4. **Register and test.** In **Device Manager** add the target (`127.0.0.1:2222`, user `root`, key auth) and press *Test connection*; confirm the
+   host-key fingerprint when asked. PocketLink checks `uname`/`pidin info` and refuses to call a non-QNX host QNX.
+5. **Build, deploy, measure.** *Build & Deploy* (`qcc -V…`), then **Real-Time Analyzer** and **IPC Inspector**.
+
+## What has actually been verified
+
+Everything is tracked in [IMPLEMENTATION_STATUS.md](IMPLEMENTATION_STATUS.md). In short:
+
+* **On a genuine QNX 8.0 target (QEMU, x86-64):** SSH key login + host-key pinning, `uname`/`pidin info`, deploy over SFTP, execute with
+  stdout/stderr/exit capture, the real-time latency benchmark, the native-QNX IPC benchmark and `system_probe`. Runs are stored with
+  provenance `qnx-device`.
+* **`qcc` builds** for both `gcc_ntox86_64` and `gcc_ntoaarch64le` on Windows 11 with QNX SDP 8.0 (GCC 12.2.0).
+* **Not verified:** the ARM64 target running anything, a real Raspberry Pi 5 / any physical board, hardware-accelerated QEMU (Windows
+  hypervisor mode did not boot here), the Windows ESP-IDF/Arduino flows, optional AI assistance.
+* **Numbers are not hardware numbers.** The reference measurements were taken under QEMU software emulation with QNX's default 1 ms
+  system tick: latency mean 1.4 ms / P99 3.1 ms (2 ms period, SCHED_FIFO, 2000 iterations, 32.8 % deadline misses) and IPC round-trip mean
+  150 µs / P99 445 µs (64-byte messages, 5000 round trips). They demonstrate the pipeline, not QNX's real-time capability.
 
 ## Tests
 ```bash
-scripts/run-tests.sh          # backend pytest + frontend typecheck
+scripts/run-tests.sh          # backend pytest + frontend typecheck (Linux)
 ```
-The suite includes a real local `sshd` for SSH/SFTP/host-key tests and a clearly-labelled `qcc` *test double* (wraps host
-gcc) used only to test PocketLink's orchestration — never by the app itself.
+The suite was developed on Linux: it uses a real local `sshd` for SSH/SFTP/host-key tests, a pty for the serial test, and a clearly-labelled
+`qcc` *test double* (wraps host gcc) that exists only to test PocketLink's orchestration and is never used by the app. **On Windows the
+Linux-only suites cannot run** (no `pty`, `sshd` or bash), and some other tests assume no QNX SDP is installed; those failures have not
+all been diagnosed. Real `qcc` behaviour is exercised by running the app against the installed SDP instead.
 
 ## Architecture
 See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
@@ -74,3 +107,12 @@ migration_rules/    Migration/compat rules (JSON) + C helper sources
 examples/   Project templates and sample FreeRTOS app
 scripts/    setup / start / test scripts (Windows + Linux)
 ```
+
+## Security notes
+The backend listens on 127.0.0.1 only; Electron mode requires a per-run token for HTTP and WebSockets. Workspace paths are validated
+(no traversal/symlink escape), compiler flags are validated, SSH secrets are encrypted at rest and never returned by the API, unknown SSH
+host keys need explicit confirmation and a changed key is always refused. Privileged or output-driving actions (GPIO outputs, package
+changes, disk writes) require explicit confirmation and are audit-logged.
+
+## License
+MIT — see [LICENSE](LICENSE). PocketLink includes no QNX software; QNX SDP, `qcc` and QNX images are proprietary and licensed by QNX.
