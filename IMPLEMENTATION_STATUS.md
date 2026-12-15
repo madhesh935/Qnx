@@ -8,10 +8,10 @@ Legend: ✅ implemented and verified here · 🟡 implemented, only partly verif
 ## Verification summary (what was actually run)
 | Check | Result |
 |---|---|
-| Backend `pytest` (36 tests; includes real local `sshd` for SSH/SFTP/host-key tests, pty serial test, FreeRTOS-migrated program built **and run**) | ✅ 36 passed |
+| Backend `pytest` (37 tests; includes real local `sshd` for SSH/SFTP/host-key tests, pty serial test, FreeRTOS-migrated program built **and run**) | ✅ 37 passed |
 | Frontend `tsc --noEmit`, `vite build`, esbuild bundle of Electron main/preload | ✅ |
 | Electron app launched under Xvfb with Playwright; backend auto-started, UI loaded, all 13 pages rendered without crash boundary; workflows driven through the real UI (create project, edit/save in Monaco, build → honest QNX failure, scan, migrate preview + compile, host benchmark runs, report) | ✅ (see "UI end-to-end" below) |
-| Backend shut down when the Electron window closes | ✅ |
+| Backend shut down when the Electron window closes (graceful SIGTERM → SIGKILL escalation) and when Electron is SIGKILLed (parent-PID watchdog in the backend) | ✅ verified on Linux; Windows `taskkill` path ⛔ not run |
 | Native C sources (`hello_qnx`, `latency_analyzer`, `ipc_benchmark`, `system_probe`, HAL) compiled with host gcc `-Wall` and run | ✅ **host (Linux) only — not QNX** |
 | Native C sources compiled with `qcc` / run on a QNX target | ⛔ **never done** (no SDP) |
 | QNX-specific branch of `ipc_benchmark.c` (`MsgSend/MsgReceive/...`) and `system_probe.c` (`SYSPAGE_ENTRY`) | ⛔ written against QNX docs, **not compiled** |
@@ -21,6 +21,12 @@ Legend: ✅ implemented and verified here · 🟡 implemented, only partly verif
 | QEMU launch (Virtual Lab) | ⛔ code written; QEMU not installed here |
 | Optional AI migration assistance | ⛔ code written; no API key / network access to test; feature is off by default |
 | Real QNX latency / IPC numbers | ⛔ **none exist**. All measurements in this repo's tests are labelled `host-linux` |
+
+### UI end-to-end (Electron + Playwright under Xvfb, real backend, nothing mocked)
+* Run 1 — page tour: create project from template → open/edit/save in Monaco → Build (honest QNX failure: "qcc/q++ not found") → Compatibility scan (score + clickable findings jump to the line) → Migration analyze/preview/compile (labelled *host syntax check, NOT a QNX compile*) → all 13 pages render → host-mode latency run and IPC run (labelled *HOST (NOT QNX)*) → report with provenance legend. **0 console errors.**
+* Run 2 — SSH/deploy safety against a real local `sshd`: register target → test → host-key trust dialog → "authenticated, NOT QNX" (the Linux host is never presented as QNX) → re-register as QNX type → warning shown → host-gcc build → deploy to the QNX-typed target is **refused** ("build used toolchain 'gcc', not QNX qcc").
+* Bugs found by these runs and fixed: Monaco DiffEditor dispose error on unmount; backend left running after quit (uvicorn waiting on `/ws/events`); editing a target wiped its pinned host key; Build page read the wrong level of the build record; `errors`/`warnings` integer-vs-list collision in build results; stale run history; duplicate "running"/"ok" step rows.
+* Not covered by automated UI tests: Serial Monitor page (backend WebSocket is tested with a pty), Virtual Lab launch, Settings save, Manifest editor, file rename/delete UI (the file API is tested).
 
 ## Modules
 ### Completed ✅ (verified as above)
@@ -54,4 +60,4 @@ Legend: ✅ implemented and verified here · 🟡 implemented, only partly verif
 3. GitHub token permission (push refused).
 
 ## Test log
-See `scripts/run-tests.sh`. Backend: `backend/tests/` (engines, toolchain+SSH, API). Last full run: 36 passed.
+See `scripts/run-tests.sh`. Backend: `backend/tests/` (engines, toolchain+SSH, API). Last full run: 37 passed + frontend typecheck OK.

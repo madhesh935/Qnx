@@ -66,12 +66,20 @@ def put_settings(s: SettingsIn):
 async def ws_events(ws: WebSocket):
     await ws.accept()
     q, hist = events.subscribe(asyncio.get_running_loop())
+    # A receive task notices client disconnects (and server shutdown) so this handler can never hang the process.
+    recv = asyncio.create_task(ws.receive_text())
     try:
         for e in hist:
             await ws.send_json(e)
         while True:
-            await ws.send_json(await q.get())
+            get = asyncio.create_task(q.get())
+            done, _ = await asyncio.wait({get, recv}, return_when=asyncio.FIRST_COMPLETED)
+            if recv in done:
+                get.cancel()
+                break
+            await ws.send_json(get.result())
     except (WebSocketDisconnect, RuntimeError):
         pass
     finally:
+        recv.cancel()
         events.unsubscribe(q)

@@ -84,8 +84,8 @@ class Toolchain(abc.ABC):
         from ..engines.compiler_diag import parse_diagnostics
         diags = parse_diagnostics(lines)
         return {"diagnostics": diags,
-                "errors": sum(d["severity"] == "error" for d in diags),
-                "warnings": sum(d["severity"] == "warning" for d in diags)}
+                "error_count": sum(d["severity"] == "error" for d in diags),
+                "warning_count": sum(d["severity"] == "warning" for d in diags)}
 
 
 FLAG_BLOCK = {"-o", "-wrapper", "-specs", "-B", "-Xlinker", "-Xassembler", "-fplugin", "-###"}

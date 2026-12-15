@@ -52,7 +52,7 @@ async function startBackend(): Promise<void> {
   backendUrl = `http://127.0.0.1:${port}`
   backend = spawn(py, ['-m', 'app.main'], {
     cwd: path.join(repoRoot, 'backend'),
-    env: { ...process.env, POCKETLINK_PORT: String(port), POCKETLINK_TOKEN: token, POCKETLINK_RESOURCES: repoRoot, PYTHONUNBUFFERED: '1' },
+    env: { ...process.env, POCKETLINK_PORT: String(port), POCKETLINK_TOKEN: token, POCKETLINK_RESOURCES: repoRoot, POCKETLINK_PARENT_PID: String(process.pid), PYTHONUNBUFFERED: '1' },
     stdio: ['ignore', 'pipe', 'pipe'], detached: !isWin,
   })
   const keep = (b: Buffer) => { backendLog = (backendLog + b.toString()).slice(-8000) }
@@ -66,12 +66,21 @@ async function startBackend(): Promise<void> {
   throw new Error('Backend did not become ready.\n\n' + backendLog.slice(-1500))
 }
 
-function stopBackend(): void {
-  if (!backend || backend.exitCode !== null) return
-  try {
-    if (isWin) spawnSync('taskkill', ['/pid', String(backend.pid), '/T', '/F'])
-    else process.kill(-backend.pid!, 'SIGTERM')
-  } catch { /* already gone */ }
+function backendAlive(): boolean { return !!backend && backend.exitCode === null && backend.signalCode === null }
+
+/** SIGTERM the backend's process group, escalate to SIGKILL after 2.5 s (Windows: taskkill /T /F). Resolves when it is gone. */
+function stopBackend(): Promise<void> {
+  return new Promise((resolve) => {
+    if (!backend || !backendAlive()) return resolve()
+    const b = backend
+    const done = () => { clearTimeout(timer); resolve() }
+    b.once('exit', done)
+    const timer = setTimeout(() => {
+      try { if (isWin) spawnSync('taskkill', ['/pid', String(b.pid), '/T', '/F']); else process.kill(-b.pid!, 'SIGKILL') } catch { /* gone */ }
+      setTimeout(resolve, 300)
+    }, 2500)
+    try { if (isWin) spawnSync('taskkill', ['/pid', String(b.pid), '/T', '/F']); else process.kill(-b.pid!, 'SIGTERM') } catch { done() }
+  })
 }
 
 async function createWindow(): Promise<void> {
@@ -103,6 +112,13 @@ app.whenReady().then(async () => {
   }
   await createWindow()
 })
-app.on('before-quit', () => { quitting = true; stopBackend() })
-app.on('window-all-closed', () => { quitting = true; stopBackend(); app.quit() })
-process.on('exit', stopBackend)
+let stopping = false
+app.on('before-quit', (e) => {
+  quitting = true
+  if (backendAlive() && !stopping) {
+    e.preventDefault(); stopping = true
+    stopBackend().finally(() => app.quit())
+  }
+})
+app.on('window-all-closed', () => app.quit())
+process.on('exit', () => { if (backendAlive()) { try { if (isWin) spawnSync('taskkill', ['/pid', String(backend!.pid), '/T', '/F']); else process.kill(-backend!.pid!, 'SIGKILL') } catch { /* gone */ } } })

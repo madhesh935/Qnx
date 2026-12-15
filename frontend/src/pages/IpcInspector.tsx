@@ -1,7 +1,7 @@
 import { Play } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { Bar, BarChart, CartesianGrid, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
-import { Badge, Banner, Btn, Card, Field, Kv, LoadState, Page, Prov, Stat, fmt } from '../components/ui'
+import { Badge, Banner, Btn, Card, Field, Kv, LoadState, Page, Prov, Stat, fmt, latestSteps } from '../components/ui'
 import { useAsync, usePoll } from '../hooks/useAsync'
 import { api } from '../services/api'
 import { useApp } from '../stores/app'
@@ -37,7 +37,7 @@ export default function IpcInspector() {
         <div className="space-y-4 min-w-0">
           {!run && <Card title="Result"><LoadState loading={false} error={null} empty emptyText="Run the benchmark or select a run."><></></LoadState></Card>}
           {run && <Card title={`Run #${run.id}`} actions={<><Prov p={run.provenance} /><Badge status={run.status} /></>}>
-            <ol className="text-xs space-y-0.5">{run.data.steps?.map((s: any, i: number) => <li key={i} className="flex gap-2"><Badge status={s.status === 'ok' ? 'success' : s.status === 'running' ? 'running' : 'failed'} label={s.status} /><span>{s.name}</span><span className="mono text-mute truncate">{s.detail}</span></li>)}</ol>
+            <ol className="text-xs space-y-0.5">{latestSteps(run.data.steps).map((s: any, i: number) => <li key={i} className="flex gap-2"><Badge status={s.status === 'ok' ? 'success' : s.status === 'running' ? 'running' : 'failed'} label={s.status} /><span>{s.name}</span><span className="mono text-mute truncate">{s.detail}</span></li>)}</ol>
             {run.data.error && <div className="mt-2"><Banner kind="error">{run.data.error}</Banner></div>}</Card>}
           {a && <>
             <Provenance prov={run.provenance} label={run.data.label} />

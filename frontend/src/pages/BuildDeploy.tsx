@@ -1,6 +1,6 @@
 import { Hammer, Play, Send, Square } from 'lucide-react'
 import { useEffect, useState } from 'react'
-import { Badge, Banner, Btn, Card, Field, Kv, LoadState, Page, Prov } from '../components/ui'
+import { Badge, Banner, Btn, Card, Field, Kv, LoadState, Page, Prov, latestSteps } from '../components/ui'
 import { useAsync, usePoll } from '../hooks/useAsync'
 import { api } from '../services/api'
 import { useApp } from '../stores/app'
@@ -38,7 +38,7 @@ export default function BuildDeploy() {
   }
   const showManual = async () => { if (sel) setManual((await api.get<any>(`/deploy/manual?build_id=${sel}${activeTargetId ? '&target_id=' + activeTargetId : ''}`)).instructions) }
   const saveManual = async () => { await api.post('/executions/manual', { stdout: manOut, project_id: activeProjectId, build_id: sel, target: target?.name }); notify('info', 'Recorded as manually supplied, unverified evidence'); setManOut(''); execs.reload() }
-  const d = detail?.data
+  const d = detail
   const trusted = !!exec?.data?.steps?.find((s: any) => /host key not trusted/.test(s.detail))
   return (
     <Page title="Build & Deploy" subtitle="Real compiler invocations and SSH/SFTP deployment. A build is only “success” if the compiler exits 0 and the artifact exists with the right architecture."
@@ -81,15 +81,15 @@ export default function BuildDeploy() {
               </div>}
             </LoadState>
           </Card>
-          {(exec?.data || manual) && <Card title={exec?.data ? `Execution #${exec.data.id}` : 'Manual deployment'} actions={exec?.data && <><Prov p={exec.data.provenance} /><Badge status={exec.data.status} /></>}>
+          {(exec?.data || manual) && <Card title={exec?.data ? `Execution #${exec.id}` : 'Manual deployment'} actions={exec?.data && <><Prov p={exec.provenance} /><Badge status={exec.status} /></>}>
             {exec?.data && <div className="space-y-2 text-xs">
-              <ol className="space-y-0.5">{exec.data.data.steps.map((s: any, i: number) => <li key={i} className="flex gap-2"><Badge status={s.status === 'ok' ? 'success' : s.status === 'running' ? 'running' : 'failed'} label={s.status} /><span>{s.name}</span><span className="text-mute mono truncate">{s.detail}</span></li>)}</ol>
+              <ol className="space-y-0.5">{latestSteps(exec.data.steps).map((s: any, i: number) => <li key={i} className="flex gap-2"><Badge status={s.status === 'ok' ? 'success' : s.status === 'running' ? 'running' : 'failed'} label={s.status} /><span>{s.name}</span><span className="text-mute mono truncate">{s.detail}</span></li>)}</ol>
               {trusted && <Btn primary onClick={() => deploy(true)}>Trust host key and retry</Btn>}
-              {exec.data.data.error && <Banner kind="error">{exec.data.data.error}</Banner>}
-              {exec.data.data.remote && <Kv k="Remote OS" v={`${exec.data.data.remote.os} ${exec.data.data.remote.machine} — ${exec.data.data.remote.is_qnx ? 'QNX identified' : 'NOT QNX'}`} />}
-              {exec.data.data.exit_code !== undefined && <Kv k="Exit status" v={String(exec.data.data.exit_code)} />}
-              {exec.data.data.stdout != null && <><div className="text-mute">stdout</div><pre className="mono text-[11.5px] bg-ink-950 p-2 rounded max-h-48 overflow-auto whitespace-pre-wrap">{exec.data.data.stdout || '(empty)'}</pre></>}
-              {exec.data.data.stderr && <><div className="text-mute">stderr</div><pre className="mono text-[11.5px] bg-ink-950 p-2 rounded max-h-32 overflow-auto whitespace-pre-wrap text-bad">{exec.data.data.stderr}</pre></>}
+              {exec.data.error && <Banner kind="error">{exec.data.error}</Banner>}
+              {exec.data.remote && <Kv k="Remote OS" v={`${exec.data.remote.os} ${exec.data.remote.machine} — ${exec.data.remote.is_qnx ? 'QNX identified' : 'NOT QNX'}`} />}
+              {exec.data.exit_code !== undefined && <Kv k="Exit status" v={String(exec.data.exit_code)} />}
+              {exec.data.stdout != null && <><div className="text-mute">stdout</div><pre className="mono text-[11.5px] bg-ink-950 p-2 rounded max-h-48 overflow-auto whitespace-pre-wrap">{exec.data.stdout || '(empty)'}</pre></>}
+              {exec.data.stderr && <><div className="text-mute">stderr</div><pre className="mono text-[11.5px] bg-ink-950 p-2 rounded max-h-32 overflow-auto whitespace-pre-wrap text-bad">{exec.data.stderr}</pre></>}
             </div>}
             {manual && <div className="space-y-2 text-xs"><ol className="space-y-1">{manual.map((m) => <li key={m} className="mono whitespace-pre-wrap">{m}</li>)}</ol>
               <Field label="Paste the output you captured on the target (recorded as manually supplied, unverified)"><textarea className="inp mono h-24" value={manOut} onChange={(e) => setManOut(e.target.value)} /></Field><Btn onClick={saveManual} disabled={!manOut}>Save as manual evidence</Btn></div>}

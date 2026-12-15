@@ -51,10 +51,45 @@ app.include_router(system.router, include_in_schema=False)
 app.include_router(devices.router, include_in_schema=False)
 
 
+def _parent_alive(pid: int) -> bool:
+    if os.name == "nt":
+        import ctypes
+        k = ctypes.windll.kernel32  # type: ignore[attr-defined]
+        h = k.OpenProcess(0x1000, False, pid)  # PROCESS_QUERY_LIMITED_INFORMATION
+        if not h:
+            return False
+        code = ctypes.c_ulong()
+        ok = k.GetExitCodeProcess(h, ctypes.byref(code))
+        k.CloseHandle(h)
+        return bool(ok) and code.value == 259  # STILL_ACTIVE
+    try:
+        os.kill(pid, 0)
+        return True
+    except ProcessLookupError:
+        return False
+    except PermissionError:
+        return True
+
+
+def _watch_parent(pid: int) -> None:
+    """Exit when the Electron parent disappears so the backend is never orphaned."""
+    import threading
+    import time
+
+    def loop() -> None:
+        while True:
+            time.sleep(1.5)
+            if not _parent_alive(pid):
+                os._exit(0)
+    threading.Thread(target=loop, daemon=True, name="parent-watch").start()
+
+
 def run() -> None:
     import uvicorn
     port = int(os.environ.get("POCKETLINK_PORT", "8765"))
-    uvicorn.run("app.main:app", host="127.0.0.1", port=port, log_level="info")
+    if os.environ.get("POCKETLINK_PARENT_PID"):
+        _watch_parent(int(os.environ["POCKETLINK_PARENT_PID"]))
+    uvicorn.run("app.main:app", host="127.0.0.1", port=port, log_level="info", timeout_graceful_shutdown=3)
 
 
 if __name__ == "__main__":

@@ -1,7 +1,7 @@
 import { Play, Plus, Trash2, Upload } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { Bar, BarChart, CartesianGrid, Line, LineChart, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
-import { Badge, Banner, Btn, Card, Field, Kv, LoadState, Page, Prov, Stat, Tabs, fmt } from '../components/ui'
+import { Badge, Banner, Btn, Card, Field, Kv, LoadState, Page, Prov, Stat, Tabs, fmt, latestSteps } from '../components/ui'
 import { useAsync, usePoll } from '../hooks/useAsync'
 import { api } from '../services/api'
 import { useApp } from '../stores/app'
@@ -25,7 +25,7 @@ export default function RealTimeAnalyzer() {
   const [csv, setCsv] = useState('')
   const [showImport, setShowImport] = useState(false)
   const target = targets.find((t) => t.id === activeTargetId)
-  useEffect(() => { if (run?.data?.status && run.data.status !== 'running') runs.reload() }, [run?.data?.status, run?.status])
+  useEffect(() => { if (run && run.status !== 'running') runs.reload() }, [run?.status])
   const qnxFound = env?.toolchains?.qnx?.found
   const start = async () => {
     try {
@@ -64,7 +64,7 @@ export default function RealTimeAnalyzer() {
           {showImport && <Card title="Import latency_analyzer CSV (e.g. run manually on a target)"><textarea className="inp mono h-32" value={csv} onChange={(e) => setCsv(e.target.value)} placeholder="# pocketlink_latency_v1 …" /><div className="mt-2"><Btn primary onClick={importCsv} disabled={!csv}>Analyze</Btn></div></Card>}
           {!rec && <Card title="Result"><LoadState loading={false} error={null} empty emptyText="Run a benchmark or select a run." ><></></LoadState></Card>}
           {rec && rec.data.steps?.length > 0 && <Card title={`Run #${rec.id}`} actions={<><Prov p={rec.provenance} /><Badge status={rec.status} /></>}>
-            <ol className="text-xs space-y-0.5">{rec.data.steps.map((s: any, i: number) => <li key={i} className="flex gap-2"><Badge status={s.status === 'ok' ? 'success' : s.status === 'running' ? 'running' : 'failed'} label={s.status} /><span>{s.name}</span><span className="mono text-mute truncate">{s.detail}</span></li>)}</ol>
+            <ol className="text-xs space-y-0.5">{latestSteps(rec.data.steps).map((s: any, i: number) => <li key={i} className="flex gap-2"><Badge status={s.status === 'ok' ? 'success' : s.status === 'running' ? 'running' : 'failed'} label={s.status} /><span>{s.name}</span><span className="mono text-mute truncate">{s.detail}</span></li>)}</ol>
             {rec.data.error && <div className="mt-2"><Banner kind="error">{rec.data.error}{rec.data.build_errors && <div className="mono">{rec.data.build_errors.join('; ')}</div>}</Banner></div>}</Card>}
           {a && <>
             <Provenance prov={rec.provenance} label={rec.data.label} />

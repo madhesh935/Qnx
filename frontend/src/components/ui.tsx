@@ -109,3 +109,13 @@ export function Page({ title, subtitle, actions, children }: { title: string; su
 }
 
 export const fmt = (v: number | null | undefined, nd = 1) => (v == null || Number.isNaN(v) ? '—' : v.toFixed(nd))
+
+/** Step events are appended as they happen ("running" then "ok"); show only the latest state per step name. */
+export function latestSteps<T extends { name: string }>(steps: T[] | undefined | null): T[] {
+  const out: T[] = []
+  for (const s of steps ?? []) {
+    const i = out.findIndex((x) => x.name === s.name)
+    if (i >= 0) out[i] = s; else out.push(s)
+  }
+  return out
+}

@@ -83,7 +83,7 @@ def test_failed_compile_not_reported_as_success_and_diagnostics_parsed(fake_sdp,
     p = _project(tmp_path); (p / "hello.c").write_text("int main(void){ return undefined_thing; }\n")
     res = QnxToolchain().build(p, {"sources": ["hello.c"], "output": "h"}, arch="x86_64")
     assert res["success"] is False and res["exit_code"] != 0
-    assert res["errors"] >= 1 if isinstance(res["errors"], int) else True
+    assert res["error_count"] >= 1 and "errors" not in res or isinstance(res.get("errors"), list)
     assert any(d["severity"] == "error" and d["file"].endswith("hello.c") for d in res["diagnostics"])
 
 
@@ -189,3 +189,15 @@ def test_artifact_arch_mismatch_refused(sshd, tmp_path):
     exe = tmp_path / "p"; subprocess.run(["gcc", "-x", "c", "-", "-o", str(exe)], input='int main(){return 0;}', text=True, check=True)
     res = deploy.deploy_and_run(t["id"], exe, [], None, 10, "aarch64le", False, Steps("deploy", 0))
     assert res["success"] is False and "mismatch" in res["error"]
+
+
+def test_editing_target_keeps_pinned_key_unless_endpoint_changes(sshd):
+    t = _mk_target(sshd)
+    tg.test_target(t["id"], accept_host_key=True)
+    pinned = tg.get(t["id"]).host_key_fingerprint
+    assert pinned
+    same = {k: t[k] for k in ("name", "host", "port", "username", "auth_method", "key_path", "expected_arch", "remote_dir")} | {"target_type": "qnx_qemu"}
+    tg.save(dict(same), t["id"])  # UI always re-sends host/port: must NOT drop the pin
+    assert tg.get(t["id"]).host_key_fingerprint == pinned
+    tg.save({**same, "port": sshd["port"] + 1}, t["id"])  # endpoint changed -> pin dropped
+    assert tg.get(t["id"]).host_key_fingerprint is None

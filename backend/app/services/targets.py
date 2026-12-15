@@ -74,6 +74,7 @@ def save(data: dict, tid: int | None = None) -> dict:
         if tid and not t:
             raise KeyError(tid)
         secret = data.pop("secret", None)
+        old_endpoint = (t.host, t.port) if tid else None
         for k, v in data.items():
             if hasattr(t, k):
                 setattr(t, k, v)
@@ -81,8 +82,9 @@ def save(data: dict, tid: int | None = None) -> dict:
             t.profile_id = {"qnx_qemu": "qnx_x86_64", "qnx_rpi5": "qnx_raspberry_pi5"}.get(t.target_type)
         if secret:
             t.secret_enc = sec.encrypt(secret)
-        if tid and ("host" in data or "port" in data):
-            t.host_key_fingerprint = None  # endpoint changed: must re-confirm host key
+        if tid and old_endpoint != (t.host, t.port):
+            t.host_key_fingerprint = None  # endpoint really changed: the pinned key no longer applies, re-confirm
+            t.host_key_type = None
         if not tid:
             s.add(t)
         s.flush()
