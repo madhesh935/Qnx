@@ -1,0 +1,141 @@
+{
+  "id": "qnx_x86_64",
+  "board": "QNX 8.0 x86-64 virtual target (QEMU)",
+  "kind": "virtual",
+  "architecture": "x86_64",
+  "qnx_arch": "x86_64",
+  "operating_system": "QNX Neutrino 8.0",
+  "toolchain_adapter": "qnx",
+  "qcc_variant": "gcc_ntox86_64",
+  "cpu": {
+    "description": "Emulated x86-64 CPU (depends on QEMU -cpu setting)",
+    "capabilities": [
+      "64-bit",
+      "SMP (configurable via -smp)"
+    ],
+    "basis": "static-reference"
+  },
+  "memory": {
+    "known": "Configurable via QEMU -m (user-defined)",
+    "basis": "static-reference"
+  },
+  "frameworks": [
+    "POSIX",
+    "QNX Neutrino native APIs",
+    "C",
+    "C++"
+  ],
+  "interfaces": [
+    "virtual serial (/dev/ser*)",
+    "virtio/e1000 network (image dependent)",
+    "virtual disk"
+  ],
+  "capabilities": {
+    "gpio": {
+      "status": "unsupported",
+      "note": "QEMU does not expose physical GPIO. Use the labelled simulation backend only for logic tests.",
+      "verified": false,
+      "basis": "static-reference"
+    },
+    "adc": {
+      "status": "unsupported",
+      "note": "No ADC peripheral in the virtual machine.",
+      "verified": false,
+      "basis": "static-reference"
+    },
+    "pwm": {
+      "status": "unsupported",
+      "note": "No PWM peripheral in the virtual machine.",
+      "verified": false,
+      "basis": "static-reference"
+    },
+    "uart": {
+      "status": "supported",
+      "note": "Emulated 16550 UART; device node name depends on the image (typically /dev/ser1).",
+      "verified": false,
+      "basis": "static-reference"
+    },
+    "spi": {
+      "status": "unsupported",
+      "note": "No SPI controller emulated by default.",
+      "verified": false,
+      "basis": "static-reference"
+    },
+    "i2c": {
+      "status": "unsupported",
+      "note": "No I2C controller emulated by default.",
+      "verified": false,
+      "basis": "static-reference"
+    },
+    "timers": {
+      "status": "supported",
+      "note": "POSIX timers and clock_nanosleep available; timing precision is affected by host scheduling (QEMU).",
+      "verified": false,
+      "basis": "static-reference"
+    },
+    "threads": {
+      "status": "supported",
+      "note": "POSIX pthreads with SCHED_FIFO/SCHED_RR.",
+      "verified": false,
+      "basis": "static-reference"
+    },
+    "ipc_native": {
+      "status": "supported",
+      "note": "QNX native message passing (MsgSend/MsgReceive).",
+      "verified": false,
+      "basis": "static-reference"
+    },
+    "real_time_sched": {
+      "status": "supported_with_adapter",
+      "note": "Policies exist but latency numbers under QEMU reflect the HOST scheduler and are not representative of real hardware.",
+      "verified": false,
+      "basis": "static-reference"
+    },
+    "interrupts": {
+      "status": "supported_with_adapter",
+      "note": "User-space InterruptAttach requires privileges and real IRQ sources; not meaningful for peripherals absent in QEMU.",
+      "verified": false,
+      "basis": "static-reference"
+    },
+    "network": {
+      "status": "driver_required",
+      "note": "Depends on the image having a network driver (e.g. devnp-e1000/virtio) and sshd configured.",
+      "verified": false,
+      "basis": "static-reference"
+    },
+    "filesystem": {
+      "status": "supported",
+      "note": "Image-dependent (e.g. /tmp is RAM-backed in typical images).",
+      "verified": false,
+      "basis": "static-reference"
+    },
+    "dynamic_memory": {
+      "status": "supported",
+      "note": "malloc/free available.",
+      "verified": false,
+      "basis": "static-reference"
+    },
+    "direct_register_access": {
+      "status": "unsupported",
+      "note": "Microcontroller peripheral registers do not exist; user-space mmap_device_io is unrelated to MCU register maps.",
+      "verified": false,
+      "basis": "static-reference"
+    }
+  },
+  "constraints": [
+    "Latency/jitter measured here depends on the host machine and QEMU acceleration (KVM/HVF/WHPX vs TCG).",
+    "SSH is not enabled in every QNX image."
+  ],
+  "references": [
+    {
+      "title": "QNX Software Development Platform 8.0 documentation",
+      "url": "https://www.qnx.com/developers/docs/8.0/"
+    },
+    {
+      "title": "QNX on QEMU",
+      "url": "https://www.qnx.com/developers/docs/8.0/"
+    }
+  ],
+  "profile_kind": "static-reference",
+  "schema_version": 1
+}

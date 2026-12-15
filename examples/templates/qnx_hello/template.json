@@ -1,0 +1,12 @@
+{
+  "id": "qnx_hello",
+  "name": "QNX Hello World",
+  "description": "Minimal program; prints facts queried at runtime (uname, clock resolution).",
+  "platform": "qnx",
+  "arch": "x86_64",
+  "language": "c",
+  "sources": [
+    "hello.c"
+  ],
+  "output": "hello"
+}

@@ -1,0 +1,12 @@
+{
+  "id": "qnx_periodic_rt",
+  "name": "Periodic real-time task",
+  "description": "SCHED_FIFO periodic loop using absolute clock_nanosleep(); reports effective policy and worst latency.",
+  "platform": "qnx",
+  "arch": "x86_64",
+  "language": "c",
+  "sources": [
+    "periodic.c"
+  ],
+  "output": "periodic"
+}

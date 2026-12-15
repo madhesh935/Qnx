@@ -1,0 +1,143 @@
+{
+  "id": "qnx_raspberry_pi5",
+  "board": "QNX 8.0 ARM64 on Raspberry Pi 5",
+  "kind": "physical",
+  "architecture": "aarch64le",
+  "qnx_arch": "aarch64le",
+  "operating_system": "QNX Neutrino 8.0",
+  "toolchain_adapter": "qnx",
+  "qcc_variant": "gcc_ntoaarch64le",
+  "cpu": {
+    "description": "Broadcom BCM2712, quad-core Arm Cortex-A76",
+    "capabilities": [
+      "64-bit AArch64",
+      "SMP"
+    ],
+    "basis": "static-reference"
+  },
+  "memory": {
+    "known": "4 GB, 8 GB or 16 GB depending on board model",
+    "basis": "static-reference"
+  },
+  "frameworks": [
+    "POSIX",
+    "QNX Neutrino native APIs",
+    "C",
+    "C++"
+  ],
+  "interfaces": [
+    "40-pin GPIO header",
+    "UART",
+    "SPI",
+    "I2C",
+    "Ethernet",
+    "USB"
+  ],
+  "capabilities": {
+    "gpio": {
+      "status": "driver_required",
+      "note": "Hardware exists; QNX needs a GPIO resource manager/driver from the BSP. Availability depends on the BSP release - verify on the device.",
+      "verified": false,
+      "basis": "static-reference"
+    },
+    "adc": {
+      "status": "unsupported",
+      "note": "The Raspberry Pi 5 has no on-board ADC. An external ADC over SPI/I2C is needed (driver required).",
+      "verified": false,
+      "basis": "static-reference"
+    },
+    "pwm": {
+      "status": "driver_required",
+      "note": "Hardware PWM channels exist; QNX driver support depends on BSP - verify on the device.",
+      "verified": false,
+      "basis": "static-reference"
+    },
+    "uart": {
+      "status": "driver_required",
+      "note": "PL011 UARTs exist; the serial driver must be started and configured in the image.",
+      "verified": false,
+      "basis": "static-reference"
+    },
+    "spi": {
+      "status": "driver_required",
+      "note": "Hardware exists; driver support depends on BSP.",
+      "verified": false,
+      "basis": "static-reference"
+    },
+    "i2c": {
+      "status": "driver_required",
+      "note": "Hardware exists; driver support depends on BSP.",
+      "verified": false,
+      "basis": "static-reference"
+    },
+    "timers": {
+      "status": "supported",
+      "note": "POSIX timers, clock_nanosleep.",
+      "verified": false,
+      "basis": "static-reference"
+    },
+    "threads": {
+      "status": "supported",
+      "note": "POSIX pthreads with SCHED_FIFO/SCHED_RR.",
+      "verified": false,
+      "basis": "static-reference"
+    },
+    "ipc_native": {
+      "status": "supported",
+      "note": "QNX native message passing.",
+      "verified": false,
+      "basis": "static-reference"
+    },
+    "real_time_sched": {
+      "status": "supported",
+      "note": "Hard real-time microkernel scheduling; actual latency must be measured on the device (Real-Time Analyzer).",
+      "verified": false,
+      "basis": "static-reference"
+    },
+    "interrupts": {
+      "status": "supported_with_adapter",
+      "note": "InterruptAttach/InterruptAttachEvent with appropriate privileges and BSP IRQ mapping.",
+      "verified": false,
+      "basis": "static-reference"
+    },
+    "network": {
+      "status": "driver_required",
+      "note": "Ethernet driver must be present in the image.",
+      "verified": false,
+      "basis": "static-reference"
+    },
+    "filesystem": {
+      "status": "supported",
+      "note": "Image-dependent.",
+      "verified": false,
+      "basis": "static-reference"
+    },
+    "dynamic_memory": {
+      "status": "supported",
+      "note": "malloc/free available.",
+      "verified": false,
+      "basis": "static-reference"
+    },
+    "direct_register_access": {
+      "status": "supported_with_adapter",
+      "note": "Possible through mmap_device_io/mmap_device_memory with privileges, but peripheral register maps differ from any MCU - requires a rewrite, not a migration.",
+      "verified": false,
+      "basis": "static-reference"
+    }
+  },
+  "constraints": [
+    "Peripheral support depends on the BSP version actually installed; PocketLink marks it 'driver required' until verified on a registered target."
+  ],
+  "references": [
+    {
+      "title": "QNX Software Development Platform 8.0 documentation",
+      "url": "https://www.qnx.com/developers/docs/8.0/"
+    },
+    {
+      "title": "Raspberry Pi 5 documentation",
+      "url": "https://www.raspberrypi.com/documentation/computers/raspberry-pi.html"
+    }
+  ],
+  "profile_kind": "static-reference",
+  "schema_version": 1
+}

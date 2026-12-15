@@ -1,0 +1,15 @@
+node_modules/
+dist/
+dist-electron/
+release/
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
+*.db
+.pocketlink/
+build/
+*.o
+*.log
+.env
+qnx/build/

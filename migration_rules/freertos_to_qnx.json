@@ -1,0 +1,644 @@
+{
+ "name": "freertos_to_qnx",
+ "description": "FreeRTOS to QNX/POSIX (pthread shim)",
+ "source_platform": "freertos",
+ "destination": "qnx",
+ "rules": [
+  {
+   "api": "FreeRTOS.h",
+   "platform": "freertos",
+   "kind": "include",
+   "category": "header",
+   "strategy": "include",
+   "replacement": "",
+   "helpers": [
+    "freertos_core"
+   ],
+   "requires": [],
+   "status": "supported_with_adapter",
+   "severity": "info",
+   "confidence": 0.97,
+   "explanation": "FreeRTOS headers do not exist on QNX; replaced by pl_compat.h (pthread-based shim). Requires PL_TICK_RATE_HZ.",
+   "manual_review": false,
+   "adapter": "pl_compat.h"
+  },
+  {
+   "api": "task.h",
+   "platform": "freertos",
+   "kind": "include",
+   "category": "header",
+   "strategy": "include",
+   "replacement": "",
+   "helpers": [
+    "freertos_core"
+   ],
+   "requires": [],
+   "status": "supported_with_adapter",
+   "severity": "info",
+   "confidence": 0.97,
+   "explanation": "FreeRTOS headers do not exist on QNX; replaced by pl_compat.h (pthread-based shim). Requires PL_TICK_RATE_HZ.",
+   "manual_review": false,
+   "adapter": "pl_compat.h"
+  },
+  {
+   "api": "queue.h",
+   "platform": "freertos",
+   "kind": "include",
+   "category": "header",
+   "strategy": "include",
+   "replacement": "",
+   "helpers": [
+    "freertos_core"
+   ],
+   "requires": [],
+   "status": "supported_with_adapter",
+   "severity": "info",
+   "confidence": 0.97,
+   "explanation": "FreeRTOS headers do not exist on QNX; replaced by pl_compat.h (pthread-based shim). Requires PL_TICK_RATE_HZ.",
+   "manual_review": false,
+   "adapter": "pl_compat.h"
+  },
+  {
+   "api": "semphr.h",
+   "platform": "freertos",
+   "kind": "include",
+   "category": "header",
+   "strategy": "include",
+   "replacement": "",
+   "helpers": [
+    "freertos_core"
+   ],
+   "requires": [],
+   "status": "supported_with_adapter",
+   "severity": "info",
+   "confidence": 0.97,
+   "explanation": "FreeRTOS headers do not exist on QNX; replaced by pl_compat.h (pthread-based shim). Requires PL_TICK_RATE_HZ.",
+   "manual_review": false,
+   "adapter": "pl_compat.h"
+  },
+  {
+   "api": "freertos/FreeRTOS.h",
+   "platform": "freertos",
+   "kind": "include",
+   "category": "header",
+   "strategy": "include",
+   "replacement": "",
+   "helpers": [
+    "freertos_core"
+   ],
+   "requires": [],
+   "status": "supported_with_adapter",
+   "severity": "info",
+   "confidence": 0.97,
+   "explanation": "FreeRTOS headers do not exist on QNX; replaced by pl_compat.h (pthread-based shim). Requires PL_TICK_RATE_HZ.",
+   "manual_review": false,
+   "adapter": "pl_compat.h"
+  },
+  {
+   "api": "freertos/task.h",
+   "platform": "freertos",
+   "kind": "include",
+   "category": "header",
+   "strategy": "include",
+   "replacement": "",
+   "helpers": [
+    "freertos_core"
+   ],
+   "requires": [],
+   "status": "supported_with_adapter",
+   "severity": "info",
+   "confidence": 0.97,
+   "explanation": "FreeRTOS headers do not exist on QNX; replaced by pl_compat.h (pthread-based shim). Requires PL_TICK_RATE_HZ.",
+   "manual_review": false,
+   "adapter": "pl_compat.h"
+  },
+  {
+   "api": "freertos/queue.h",
+   "platform": "freertos",
+   "kind": "include",
+   "category": "header",
+   "strategy": "include",
+   "replacement": "",
+   "helpers": [
+    "freertos_core"
+   ],
+   "requires": [],
+   "status": "supported_with_adapter",
+   "severity": "info",
+   "confidence": 0.97,
+   "explanation": "FreeRTOS headers do not exist on QNX; replaced by pl_compat.h (pthread-based shim). Requires PL_TICK_RATE_HZ.",
+   "manual_review": false,
+   "adapter": "pl_compat.h"
+  },
+  {
+   "api": "freertos/semphr.h",
+   "platform": "freertos",
+   "kind": "include",
+   "category": "header",
+   "strategy": "include",
+   "replacement": "",
+   "helpers": [
+    "freertos_core"
+   ],
+   "requires": [],
+   "status": "supported_with_adapter",
+   "severity": "info",
+   "confidence": 0.97,
+   "explanation": "FreeRTOS headers do not exist on QNX; replaced by pl_compat.h (pthread-based shim). Requires PL_TICK_RATE_HZ.",
+   "manual_review": false,
+   "adapter": "pl_compat.h"
+  },
+  {
+   "api": "xTaskCreate",
+   "platform": "freertos",
+   "kind": "call",
+   "category": "task",
+   "strategy": "helper",
+   "replacement": "pl_xTaskCreate",
+   "helpers": [
+    "freertos_tasks"
+   ],
+   "requires": [],
+   "status": "supported_with_adapter",
+   "severity": "warning",
+   "confidence": 0.85,
+   "explanation": "Maps to pthread_create with SCHED_FIFO priority PL_PRIO_BASE+prio. Stack depth units differ (words vs bytes); priority ordering is preserved but absolute values are system-specific.",
+   "manual_review": true,
+   "adapter": "pl_compat.h"
+  },
+  {
+   "api": "vTaskDelete",
+   "platform": "freertos",
+   "kind": "call",
+   "category": "task",
+   "strategy": "helper",
+   "replacement": "pl_vTaskDelete",
+   "helpers": [
+    "freertos_tasks"
+   ],
+   "requires": [],
+   "status": "supported_with_adapter",
+   "severity": "warning",
+   "confidence": 0.7,
+   "explanation": "Deleting another task uses pthread_cancel; cancellation semantics differ from FreeRTOS (no resource cleanup).",
+   "manual_review": true,
+   "adapter": "pl_compat.h"
+  },
+  {
+   "api": "vTaskDelay",
+   "platform": "freertos",
+   "kind": "call",
+   "category": "timing",
+   "strategy": "helper",
+   "replacement": "pl_vTaskDelay",
+   "helpers": [
+    "freertos_tasks"
+   ],
+   "requires": [],
+   "status": "supported_with_adapter",
+   "severity": "warning",
+   "confidence": 0.9,
+   "explanation": "Ticks are converted using PL_TICK_RATE_HZ (NOT assumed to be 1 ms). Relative delay via nanosleep().",
+   "manual_review": true,
+   "adapter": "pl_compat.h"
+  },
+  {
+   "api": "vTaskDelayUntil",
+   "platform": "freertos",
+   "kind": "call",
+   "category": "timing",
+   "strategy": "helper",
+   "replacement": "pl_vTaskDelayUntil",
+   "helpers": [
+    "freertos_tasks"
+   ],
+   "requires": [],
+   "status": "supported_with_adapter",
+   "severity": "info",
+   "confidence": 0.9,
+   "explanation": "Periodic delay implemented with clock_nanosleep(CLOCK_MONOTONIC, TIMER_ABSTIME) - drift-free like FreeRTOS.",
+   "manual_review": false,
+   "adapter": "pl_compat.h"
+  },
+  {
+   "api": "xTaskGetTickCount",
+   "platform": "freertos",
+   "kind": "call",
+   "category": "timing",
+   "strategy": "helper",
+   "replacement": "pl_xTaskGetTickCount",
+   "helpers": [
+    "freertos_tasks"
+   ],
+   "requires": [],
+   "status": "supported_with_adapter",
+   "severity": "info",
+   "confidence": 0.9,
+   "explanation": "Derived from CLOCK_MONOTONIC using PL_TICK_RATE_HZ.",
+   "manual_review": false,
+   "adapter": "pl_compat.h"
+  },
+  {
+   "api": "vTaskStartScheduler",
+   "platform": "freertos",
+   "kind": "call",
+   "category": "task",
+   "strategy": "helper",
+   "replacement": "pl_vTaskStartScheduler",
+   "helpers": [
+    "freertos_tasks"
+   ],
+   "requires": [],
+   "status": "supported_with_adapter",
+   "severity": "info",
+   "confidence": 0.9,
+   "explanation": "The OS already schedules threads; the call blocks forever like the original.",
+   "manual_review": false,
+   "adapter": "pl_compat.h"
+  },
+  {
+   "api": "taskYIELD",
+   "platform": "freertos",
+   "kind": "call",
+   "category": "task",
+   "strategy": "helper",
+   "replacement": "pl_taskYIELD",
+   "helpers": [
+    "freertos_tasks"
+   ],
+   "requires": [],
+   "status": "supported_with_adapter",
+   "severity": "info",
+   "confidence": 0.95,
+   "explanation": "sched_yield().",
+   "manual_review": false,
+   "adapter": "pl_compat.h"
+  },
+  {
+   "api": "pdMS_TO_TICKS",
+   "platform": "freertos",
+   "kind": "call",
+   "category": "timing",
+   "strategy": "helper",
+   "replacement": "pl_pdMS_TO_TICKS",
+   "helpers": [
+    "freertos_core"
+   ],
+   "requires": [],
+   "status": "supported_with_adapter",
+   "severity": "warning",
+   "confidence": 0.9,
+   "explanation": "Uses PL_TICK_RATE_HZ; ticks are never treated as milliseconds implicitly.",
+   "manual_review": true,
+   "adapter": "pl_compat.h"
+  },
+  {
+   "api": "xQueueCreate",
+   "platform": "freertos",
+   "kind": "call",
+   "category": "queue",
+   "strategy": "helper",
+   "replacement": "pl_xQueueCreate",
+   "helpers": [
+    "freertos_queue"
+   ],
+   "requires": [],
+   "status": "supported_with_adapter",
+   "severity": "info",
+   "confidence": 0.9,
+   "explanation": "Mutex+condvar queue with copy-by-value semantics.",
+   "manual_review": false,
+   "adapter": "pl_compat.h"
+  },
+  {
+   "api": "xQueueSend",
+   "platform": "freertos",
+   "kind": "call",
+   "category": "queue",
+   "strategy": "helper",
+   "replacement": "pl_xQueueSend",
+   "helpers": [
+    "freertos_queue"
+   ],
+   "requires": [],
+   "status": "supported_with_adapter",
+   "severity": "warning",
+   "confidence": 0.85,
+   "explanation": "Timed waits use CLOCK_REALTIME (wall clock); ISR variants and queue sets are not supported.",
+   "manual_review": true,
+   "adapter": "pl_compat.h"
+  },
+  {
+   "api": "xQueueSendToBack",
+   "platform": "freertos",
+   "kind": "call",
+   "category": "queue",
+   "strategy": "helper",
+   "replacement": "pl_xQueueSend",
+   "helpers": [
+    "freertos_queue"
+   ],
+   "requires": [],
+   "status": "supported_with_adapter",
+   "severity": "warning",
+   "confidence": 0.85,
+   "explanation": "Same as xQueueSend.",
+   "manual_review": true,
+   "adapter": "pl_compat.h"
+  },
+  {
+   "api": "xQueueReceive",
+   "platform": "freertos",
+   "kind": "call",
+   "category": "queue",
+   "strategy": "helper",
+   "replacement": "pl_xQueueReceive",
+   "helpers": [
+    "freertos_queue"
+   ],
+   "requires": [],
+   "status": "supported_with_adapter",
+   "severity": "warning",
+   "confidence": 0.85,
+   "explanation": "Timed waits use CLOCK_REALTIME (wall clock).",
+   "manual_review": true,
+   "adapter": "pl_compat.h"
+  },
+  {
+   "api": "uxQueueMessagesWaiting",
+   "platform": "freertos",
+   "kind": "call",
+   "category": "queue",
+   "strategy": "helper",
+   "replacement": "pl_uxQueueMessagesWaiting",
+   "helpers": [
+    "freertos_queue"
+   ],
+   "requires": [],
+   "status": "supported_with_adapter",
+   "severity": "info",
+   "confidence": 0.95,
+   "explanation": "Thread-safe count.",
+   "manual_review": false,
+   "adapter": "pl_compat.h"
+  },
+  {
+   "api": "vQueueDelete",
+   "platform": "freertos",
+   "kind": "call",
+   "category": "queue",
+   "strategy": "helper",
+   "replacement": "pl_vQueueDelete",
+   "helpers": [
+    "freertos_queue"
+   ],
+   "requires": [],
+   "status": "supported_with_adapter",
+   "severity": "info",
+   "confidence": 0.9,
+   "explanation": "Frees queue storage; caller must ensure no waiters.",
+   "manual_review": false,
+   "adapter": "pl_compat.h"
+  },
+  {
+   "api": "xQueueSendFromISR",
+   "platform": "freertos",
+   "kind": "call",
+   "category": "queue",
+   "strategy": "manual",
+   "replacement": "xQueueSendFromISR",
+   "helpers": [],
+   "requires": [],
+   "status": "unsupported",
+   "severity": "error",
+   "confidence": 0.9,
+   "explanation": "ISR-context APIs have no equivalent in user-space QNX processes. Use InterruptAttachEvent + a pulse/thread instead.",
+   "manual_review": true,
+   "adapter": "pl_compat.h"
+  },
+  {
+   "api": "xSemaphoreCreateBinary",
+   "platform": "freertos",
+   "kind": "call",
+   "category": "sync",
+   "strategy": "helper",
+   "replacement": "pl_xSemaphoreCreateBinary",
+   "helpers": [
+    "freertos_sem"
+   ],
+   "requires": [],
+   "status": "supported_with_adapter",
+   "severity": "warning",
+   "confidence": 0.85,
+   "explanation": "Binary semaphore semantics (saturate at 1, give from any thread) are reproduced with mutex+condvar; POSIX semaphores are NOT identical.",
+   "manual_review": true,
+   "adapter": "pl_compat.h"
+  },
+  {
+   "api": "xSemaphoreCreateCounting",
+   "platform": "freertos",
+   "kind": "call",
+   "category": "sync",
+   "strategy": "helper",
+   "replacement": "pl_xSemaphoreCreateCounting",
+   "helpers": [
+    "freertos_sem"
+   ],
+   "requires": [],
+   "status": "supported_with_adapter",
+   "severity": "warning",
+   "confidence": 0.85,
+   "explanation": "Counting semaphore on mutex+condvar.",
+   "manual_review": true,
+   "adapter": "pl_compat.h"
+  },
+  {
+   "api": "xSemaphoreCreateMutex",
+   "platform": "freertos",
+   "kind": "call",
+   "category": "sync",
+   "strategy": "helper",
+   "replacement": "pl_xSemaphoreCreateMutex",
+   "helpers": [
+    "freertos_sem"
+   ],
+   "requires": [],
+   "status": "supported_with_adapter",
+   "severity": "warning",
+   "confidence": 0.85,
+   "explanation": "pthread mutex with priority inheritance; must be unlocked by the owning thread.",
+   "manual_review": true,
+   "adapter": "pl_compat.h"
+  },
+  {
+   "api": "xSemaphoreCreateRecursiveMutex",
+   "platform": "freertos",
+   "kind": "call",
+   "category": "sync",
+   "strategy": "helper",
+   "replacement": "pl_xSemaphoreCreateRecursiveMutex",
+   "helpers": [
+    "freertos_sem"
+   ],
+   "requires": [],
+   "status": "supported_with_adapter",
+   "severity": "warning",
+   "confidence": 0.85,
+   "explanation": "Recursive pthread mutex with priority inheritance.",
+   "manual_review": true,
+   "adapter": "pl_compat.h"
+  },
+  {
+   "api": "xSemaphoreTake",
+   "platform": "freertos",
+   "kind": "call",
+   "category": "sync",
+   "strategy": "helper",
+   "replacement": "pl_xSemaphoreTake",
+   "helpers": [
+    "freertos_sem"
+   ],
+   "requires": [],
+   "status": "supported_with_adapter",
+   "severity": "warning",
+   "confidence": 0.85,
+   "explanation": "Timeouts use wall-clock timedlock/timedwait; review for hard real-time use.",
+   "manual_review": true,
+   "adapter": "pl_compat.h"
+  },
+  {
+   "api": "xSemaphoreGive",
+   "platform": "freertos",
+   "kind": "call",
+   "category": "sync",
+   "strategy": "helper",
+   "replacement": "pl_xSemaphoreGive",
+   "helpers": [
+    "freertos_sem"
+   ],
+   "requires": [],
+   "status": "supported_with_adapter",
+   "severity": "warning",
+   "confidence": 0.85,
+   "explanation": "Giving a mutex from a non-owner thread fails (as FreeRTOS requires).",
+   "manual_review": true,
+   "adapter": "pl_compat.h"
+  },
+  {
+   "api": "vSemaphoreDelete",
+   "platform": "freertos",
+   "kind": "call",
+   "category": "sync",
+   "strategy": "helper",
+   "replacement": "pl_vSemaphoreDelete",
+   "helpers": [
+    "freertos_sem"
+   ],
+   "requires": [],
+   "status": "supported_with_adapter",
+   "severity": "info",
+   "confidence": 0.9,
+   "explanation": "Destroys the primitive.",
+   "manual_review": false,
+   "adapter": "pl_compat.h"
+  },
+  {
+   "api": "xSemaphoreGiveFromISR",
+   "platform": "freertos",
+   "kind": "call",
+   "category": "sync",
+   "strategy": "manual",
+   "replacement": "xSemaphoreGiveFromISR",
+   "helpers": [],
+   "requires": [],
+   "status": "unsupported",
+   "severity": "error",
+   "confidence": 0.9,
+   "explanation": "ISR APIs have no user-space equivalent.",
+   "manual_review": true,
+   "adapter": "pl_compat.h"
+  },
+  {
+   "api": "xTaskCreatePinnedToCore",
+   "platform": "freertos",
+   "kind": "call",
+   "category": "task",
+   "strategy": "manual",
+   "replacement": "xTaskCreatePinnedToCore",
+   "helpers": [],
+   "requires": [],
+   "status": "unsupported",
+   "severity": "error",
+   "confidence": 0.9,
+   "explanation": "Core pinning needs ThreadCtl(_NTO_TCTL_RUNMASK, ...) on QNX; choose affinity deliberately.",
+   "manual_review": true,
+   "adapter": "pl_compat.h",
+   "suggestion": "xTaskCreate + ThreadCtl(_NTO_TCTL_RUNMASK)"
+  },
+  {
+   "api": "vTaskSuspend",
+   "platform": "freertos",
+   "kind": "call",
+   "category": "task",
+   "strategy": "manual",
+   "replacement": "vTaskSuspend",
+   "helpers": [],
+   "requires": [],
+   "status": "unsupported",
+   "severity": "error",
+   "confidence": 0.8,
+   "explanation": "No safe POSIX equivalent for suspending another thread; use condition variables.",
+   "manual_review": true,
+   "adapter": "pl_compat.h"
+  },
+  {
+   "api": "vTaskResume",
+   "platform": "freertos",
+   "kind": "call",
+   "category": "task",
+   "strategy": "manual",
+   "replacement": "vTaskResume",
+   "helpers": [],
+   "requires": [],
+   "status": "unsupported",
+   "severity": "error",
+   "confidence": 0.8,
+   "explanation": "See vTaskSuspend.",
+   "manual_review": true,
+   "adapter": "pl_compat.h"
+  },
+  {
+   "api": "xTimerCreate",
+   "platform": "freertos",
+   "kind": "call",
+   "category": "timer",
+   "strategy": "manual",
+   "replacement": "xTimerCreate",
+   "helpers": [],
+   "requires": [],
+   "status": "supported_with_adapter",
+   "severity": "warning",
+   "confidence": 0.8,
+   "explanation": "Software timers map to POSIX timers (timer_create with SIGEV_THREAD/SIGEV_PULSE); not auto-translated.",
+   "manual_review": true,
+   "adapter": "pl_compat.h",
+   "suggestion": "timer_create()/timer_settime()"
+  },
+  {
+   "api": "xEventGroupCreate",
+   "platform": "freertos",
+   "kind": "call",
+   "category": "sync",
+   "strategy": "manual",
+   "replacement": "xEventGroupCreate",
+   "helpers": [],
+   "requires": [],
+   "status": "supported_with_adapter",
+   "severity": "warning",
+   "confidence": 0.8,
+   "explanation": "Event groups have no direct POSIX equivalent; build with mutex+condvar.",
+   "manual_review": true,
+   "adapter": "pl_compat.h"
+  }
+ ]
+}

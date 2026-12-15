@@ -1,0 +1,835 @@
+{
+ "name": "arduino_to_qnx",
+ "description": "Arduino API mapping to QNX/POSIX + PocketLink HAL",
+ "source_platform": "arduino",
+ "destination": "qnx",
+ "rules": [
+  {
+   "api": "Arduino.h",
+   "platform": "arduino",
+   "kind": "include",
+   "category": "header",
+   "strategy": "include",
+   "replacement": "",
+   "helpers": [
+    "arduino_util"
+   ],
+   "requires": [],
+   "status": "supported_with_adapter",
+   "severity": "info",
+   "confidence": 0.99,
+   "explanation": "Arduino core header does not exist on QNX; replaced by the generated pl_compat.h.",
+   "manual_review": false,
+   "adapter": "pl_compat.h"
+  },
+  {
+   "api": "pinMode",
+   "platform": "arduino",
+   "kind": "call",
+   "category": "gpio",
+   "strategy": "hal",
+   "replacement": "pl_arduino_pinMode",
+   "helpers": [
+    "hal_gpio"
+   ],
+   "requires": [
+    "gpio"
+   ],
+   "status": "supported_with_adapter",
+   "severity": "warning",
+   "confidence": 0.9,
+   "explanation": "Routed through the PocketLink HAL. Works only if the selected target has a verified GPIO backend; otherwise the HAL returns an explicit error that is printed at runtime.",
+   "manual_review": true,
+   "adapter": "pl_compat.h"
+  },
+  {
+   "api": "digitalWrite",
+   "platform": "arduino",
+   "kind": "call",
+   "category": "gpio",
+   "strategy": "hal",
+   "replacement": "pl_arduino_digitalWrite",
+   "helpers": [
+    "hal_gpio"
+   ],
+   "requires": [
+    "gpio"
+   ],
+   "status": "supported_with_adapter",
+   "severity": "warning",
+   "confidence": 0.9,
+   "explanation": "Routed through the HAL GPIO adapter; no physical GPIO is assumed.",
+   "manual_review": true,
+   "adapter": "pl_compat.h"
+  },
+  {
+   "api": "digitalRead",
+   "platform": "arduino",
+   "kind": "call",
+   "category": "gpio",
+   "strategy": "hal",
+   "replacement": "pl_arduino_digitalRead",
+   "helpers": [
+    "hal_gpio"
+   ],
+   "requires": [
+    "gpio"
+   ],
+   "status": "supported_with_adapter",
+   "severity": "warning",
+   "confidence": 0.9,
+   "explanation": "Routed through the HAL GPIO adapter; returns -1 and reports an error when the HAL backend cannot read.",
+   "manual_review": true,
+   "adapter": "pl_compat.h"
+  },
+  {
+   "api": "analogRead",
+   "platform": "arduino",
+   "kind": "call",
+   "category": "adc",
+   "strategy": "hal",
+   "replacement": "pl_arduino_analogRead",
+   "helpers": [
+    "hal_adc"
+   ],
+   "requires": [
+    "adc"
+   ],
+   "status": "supported_with_adapter",
+   "severity": "warning",
+   "confidence": 0.85,
+   "explanation": "Requires an ADC. Raspberry Pi 5 has no on-board ADC and QEMU has none; the HAL scales results to Arduino's 10-bit range when a backend exists.",
+   "manual_review": true,
+   "adapter": "pl_compat.h"
+  },
+  {
+   "api": "analogWrite",
+   "platform": "arduino",
+   "kind": "call",
+   "category": "pwm",
+   "strategy": "hal",
+   "replacement": "pl_arduino_analogWrite",
+   "helpers": [
+    "hal_pwm"
+   ],
+   "requires": [
+    "pwm"
+   ],
+   "status": "supported_with_adapter",
+   "severity": "warning",
+   "confidence": 0.85,
+   "explanation": "Requires a PWM backend; frequency defaults to 490 Hz (PL_ARDUINO_PWM_HZ).",
+   "manual_review": true,
+   "adapter": "pl_compat.h"
+  },
+  {
+   "api": "delay",
+   "platform": "arduino",
+   "kind": "call",
+   "category": "timing",
+   "strategy": "helper",
+   "replacement": "pl_delay_ms",
+   "helpers": [
+    "time_ms"
+   ],
+   "requires": [],
+   "status": "supported_with_adapter",
+   "severity": "info",
+   "confidence": 0.97,
+   "explanation": "Replaced by a millisecond sleep helper built on nanosleep() (EINTR-safe). Sleep granularity is the OS timer resolution.",
+   "manual_review": false,
+   "adapter": "pl_compat.h"
+  },
+  {
+   "api": "delayMicroseconds",
+   "platform": "arduino",
+   "kind": "call",
+   "category": "timing",
+   "strategy": "helper",
+   "replacement": "pl_delay_us",
+   "helpers": [
+    "time_ms"
+   ],
+   "requires": [],
+   "status": "supported_with_adapter",
+   "severity": "info",
+   "confidence": 0.9,
+   "explanation": "nanosleep() based; Arduino's busy-wait precision is not reproduced (OS scheduling adds latency).",
+   "manual_review": false,
+   "adapter": "pl_compat.h"
+  },
+  {
+   "api": "millis",
+   "platform": "arduino",
+   "kind": "call",
+   "category": "timing",
+   "strategy": "helper",
+   "replacement": "pl_millis",
+   "helpers": [
+    "time_ms"
+   ],
+   "requires": [],
+   "status": "supported_with_adapter",
+   "severity": "info",
+   "confidence": 0.97,
+   "explanation": "CLOCK_MONOTONIC based, 32-bit wrap behaviour preserved.",
+   "manual_review": false,
+   "adapter": "pl_compat.h"
+  },
+  {
+   "api": "micros",
+   "platform": "arduino",
+   "kind": "call",
+   "category": "timing",
+   "strategy": "helper",
+   "replacement": "pl_micros",
+   "helpers": [
+    "time_ms"
+   ],
+   "requires": [],
+   "status": "supported_with_adapter",
+   "severity": "info",
+   "confidence": 0.97,
+   "explanation": "CLOCK_MONOTONIC based, 32-bit wrap behaviour preserved.",
+   "manual_review": false,
+   "adapter": "pl_compat.h"
+  },
+  {
+   "api": "map",
+   "platform": "arduino",
+   "kind": "call",
+   "category": "util",
+   "strategy": "helper",
+   "replacement": "pl_map",
+   "helpers": [
+    "arduino_util"
+   ],
+   "requires": [],
+   "status": "supported_with_adapter",
+   "severity": "info",
+   "confidence": 0.99,
+   "explanation": "Pure integer arithmetic identical to Arduino map().",
+   "manual_review": false,
+   "adapter": "pl_compat.h"
+  },
+  {
+   "api": "constrain",
+   "platform": "arduino",
+   "kind": "call",
+   "category": "util",
+   "strategy": "helper",
+   "replacement": "pl_constrain",
+   "helpers": [
+    "arduino_util"
+   ],
+   "requires": [],
+   "status": "supported_with_adapter",
+   "severity": "info",
+   "confidence": 0.99,
+   "explanation": "Macro with identical semantics (evaluates arguments more than once, as in Arduino).",
+   "manual_review": false,
+   "adapter": "pl_compat.h"
+  },
+  {
+   "api": "Serial.begin",
+   "platform": "arduino",
+   "kind": "call",
+   "category": "uart",
+   "strategy": "hal",
+   "replacement": "Serial.begin",
+   "helpers": [
+    "hal_serial"
+   ],
+   "requires": [
+    "uart"
+   ],
+   "status": "supported_with_adapter",
+   "severity": "warning",
+   "confidence": 0.8,
+   "explanation": "Serial object provided by the HAL UART helper (C++ only). Opens PL_SERIAL_DEVICE (default /dev/ser1) - verify the device node on your target.",
+   "manual_review": true,
+   "adapter": "pl_compat.h",
+   "cpp_only": true
+  },
+  {
+   "api": "Serial.print",
+   "platform": "arduino",
+   "kind": "call",
+   "category": "uart",
+   "strategy": "hal",
+   "replacement": "Serial.print",
+   "helpers": [
+    "hal_serial"
+   ],
+   "requires": [
+    "uart"
+   ],
+   "status": "supported_with_adapter",
+   "severity": "warning",
+   "confidence": 0.8,
+   "explanation": "Serial object provided by the HAL UART helper (C++ only).",
+   "manual_review": true,
+   "adapter": "pl_compat.h",
+   "cpp_only": true
+  },
+  {
+   "api": "Serial.println",
+   "platform": "arduino",
+   "kind": "call",
+   "category": "uart",
+   "strategy": "hal",
+   "replacement": "Serial.println",
+   "helpers": [
+    "hal_serial"
+   ],
+   "requires": [
+    "uart"
+   ],
+   "status": "supported_with_adapter",
+   "severity": "warning",
+   "confidence": 0.8,
+   "explanation": "Serial object provided by the HAL UART helper (C++ only).",
+   "manual_review": true,
+   "adapter": "pl_compat.h",
+   "cpp_only": true
+  },
+  {
+   "api": "Serial.write",
+   "platform": "arduino",
+   "kind": "call",
+   "category": "uart",
+   "strategy": "hal",
+   "replacement": "Serial.write",
+   "helpers": [
+    "hal_serial"
+   ],
+   "requires": [
+    "uart"
+   ],
+   "status": "supported_with_adapter",
+   "severity": "warning",
+   "confidence": 0.8,
+   "explanation": "Serial object provided by the HAL UART helper (C++ only).",
+   "manual_review": true,
+   "adapter": "pl_compat.h",
+   "cpp_only": true
+  },
+  {
+   "api": "Serial.available",
+   "platform": "arduino",
+   "kind": "call",
+   "category": "uart",
+   "strategy": "hal",
+   "replacement": "Serial.available",
+   "helpers": [
+    "hal_serial"
+   ],
+   "requires": [
+    "uart"
+   ],
+   "status": "supported_with_adapter",
+   "severity": "warning",
+   "confidence": 0.8,
+   "explanation": "Serial object provided by the HAL UART helper (C++ only).",
+   "manual_review": true,
+   "adapter": "pl_compat.h",
+   "cpp_only": true
+  },
+  {
+   "api": "Serial.read",
+   "platform": "arduino",
+   "kind": "call",
+   "category": "uart",
+   "strategy": "hal",
+   "replacement": "Serial.read",
+   "helpers": [
+    "hal_serial"
+   ],
+   "requires": [
+    "uart"
+   ],
+   "status": "supported_with_adapter",
+   "severity": "warning",
+   "confidence": 0.8,
+   "explanation": "Serial object provided by the HAL UART helper (C++ only).",
+   "manual_review": true,
+   "adapter": "pl_compat.h",
+   "cpp_only": true
+  },
+  {
+   "api": "attachInterrupt",
+   "platform": "arduino",
+   "kind": "call",
+   "category": "interrupt",
+   "strategy": "manual",
+   "replacement": "attachInterrupt",
+   "helpers": [],
+   "requires": [
+    "interrupts"
+   ],
+   "status": "unsupported",
+   "severity": "error",
+   "confidence": 0.9,
+   "explanation": "Pin interrupts need a platform IRQ mapping and a driver (InterruptAttachEvent). Cannot be translated mechanically.",
+   "manual_review": true,
+   "adapter": "pl_compat.h",
+   "suggestion": "Use InterruptAttachEvent() with a pulse event on a real IRQ, or poll via the GPIO driver."
+  },
+  {
+   "api": "detachInterrupt",
+   "platform": "arduino",
+   "kind": "call",
+   "category": "interrupt",
+   "strategy": "manual",
+   "replacement": "detachInterrupt",
+   "helpers": [],
+   "requires": [
+    "interrupts"
+   ],
+   "status": "unsupported",
+   "severity": "error",
+   "confidence": 0.9,
+   "explanation": "See attachInterrupt.",
+   "manual_review": true,
+   "adapter": "pl_compat.h"
+  },
+  {
+   "api": "noInterrupts",
+   "platform": "arduino",
+   "kind": "call",
+   "category": "interrupt",
+   "strategy": "manual",
+   "replacement": "noInterrupts",
+   "helpers": [],
+   "requires": [],
+   "status": "unsupported",
+   "severity": "error",
+   "confidence": 0.9,
+   "explanation": "Global interrupt masking does not exist for user-space QNX processes. Use mutexes or InterruptLock() in a driver.",
+   "manual_review": true,
+   "adapter": "pl_compat.h",
+   "suggestion": "pthread_mutex_lock()"
+  },
+  {
+   "api": "interrupts",
+   "platform": "arduino",
+   "kind": "call",
+   "category": "interrupt",
+   "strategy": "manual",
+   "replacement": "interrupts",
+   "helpers": [],
+   "requires": [],
+   "status": "unsupported",
+   "severity": "error",
+   "confidence": 0.7,
+   "explanation": "See noInterrupts.",
+   "manual_review": true,
+   "adapter": "pl_compat.h"
+  },
+  {
+   "api": "pulseIn",
+   "platform": "arduino",
+   "kind": "call",
+   "category": "gpio",
+   "strategy": "manual",
+   "replacement": "pulseIn",
+   "helpers": [],
+   "requires": [
+    "gpio"
+   ],
+   "status": "unsupported",
+   "severity": "error",
+   "confidence": 0.9,
+   "explanation": "Needs microsecond GPIO timing; not portable to a preemptive OS without a driver.",
+   "manual_review": true,
+   "adapter": "pl_compat.h"
+  },
+  {
+   "api": "tone",
+   "platform": "arduino",
+   "kind": "call",
+   "category": "pwm",
+   "strategy": "manual",
+   "replacement": "tone",
+   "helpers": [],
+   "requires": [
+    "pwm"
+   ],
+   "status": "unsupported",
+   "severity": "error",
+   "confidence": 0.9,
+   "explanation": "Timer-based tone generation requires hardware timer/PWM driver.",
+   "manual_review": true,
+   "adapter": "pl_compat.h"
+  },
+  {
+   "api": "shiftOut",
+   "platform": "arduino",
+   "kind": "call",
+   "category": "gpio",
+   "strategy": "manual",
+   "replacement": "shiftOut",
+   "helpers": [],
+   "requires": [
+    "gpio"
+   ],
+   "status": "unsupported",
+   "severity": "error",
+   "confidence": 0.9,
+   "explanation": "Bit-banged GPIO timing is not guaranteed on a preemptive OS; use SPI driver.",
+   "manual_review": true,
+   "adapter": "pl_compat.h"
+  },
+  {
+   "api": "random",
+   "platform": "arduino",
+   "kind": "call",
+   "category": "util",
+   "strategy": "manual",
+   "replacement": "random",
+   "helpers": [],
+   "requires": [],
+   "status": "supported_with_adapter",
+   "severity": "warning",
+   "confidence": 0.6,
+   "explanation": "Arduino random() PRNG differs from libc; replace with rand()/random() and review seeding.",
+   "manual_review": true,
+   "adapter": "pl_compat.h",
+   "suggestion": "random()  /* <stdlib.h>, seed with srandom() */"
+  },
+  {
+   "api": "Wire.begin",
+   "platform": "arduino",
+   "kind": "call",
+   "category": "i2c",
+   "strategy": "manual",
+   "replacement": "Wire.begin",
+   "helpers": [],
+   "requires": [
+    "i2c"
+   ],
+   "status": "driver_required",
+   "severity": "error",
+   "confidence": 0.9,
+   "explanation": "I2C requires a QNX i2c driver and device nodes; implement through pl_hal_i2c_* once a backend exists.",
+   "manual_review": true,
+   "adapter": "pl_compat.h"
+  },
+  {
+   "api": "SPI.begin",
+   "platform": "arduino",
+   "kind": "call",
+   "category": "spi",
+   "strategy": "manual",
+   "replacement": "SPI.begin",
+   "helpers": [],
+   "requires": [
+    "spi"
+   ],
+   "status": "driver_required",
+   "severity": "error",
+   "confidence": 0.9,
+   "explanation": "SPI requires a QNX spi driver; implement through pl_hal_spi_*.",
+   "manual_review": true,
+   "adapter": "pl_compat.h"
+  },
+  {
+   "api": "Wire.h",
+   "platform": "arduino",
+   "kind": "include",
+   "category": "header",
+   "strategy": "manual",
+   "replacement": "Wire.h",
+   "helpers": [],
+   "requires": [
+    "i2c"
+   ],
+   "status": "driver_required",
+   "severity": "error",
+   "confidence": 0.95,
+   "explanation": "Wire library does not exist on QNX.",
+   "manual_review": true,
+   "adapter": "pl_compat.h"
+  },
+  {
+   "api": "SPI.h",
+   "platform": "arduino",
+   "kind": "include",
+   "category": "header",
+   "strategy": "manual",
+   "replacement": "SPI.h",
+   "helpers": [],
+   "requires": [
+    "spi"
+   ],
+   "status": "driver_required",
+   "severity": "error",
+   "confidence": 0.95,
+   "explanation": "SPI library does not exist on QNX.",
+   "manual_review": true,
+   "adapter": "pl_compat.h"
+  },
+  {
+   "api": "EEPROM.h",
+   "platform": "arduino",
+   "kind": "include",
+   "category": "header",
+   "strategy": "manual",
+   "replacement": "EEPROM.h",
+   "helpers": [],
+   "requires": [],
+   "status": "unsupported",
+   "severity": "error",
+   "confidence": 0.95,
+   "explanation": "No EEPROM on QNX; use files or a persistent filesystem.",
+   "manual_review": true,
+   "adapter": "pl_compat.h",
+   "suggestion": "fopen()/fwrite() on persistent storage"
+  },
+  {
+   "api": "avr/io.h",
+   "platform": "arduino",
+   "kind": "include",
+   "category": "register",
+   "strategy": "manual",
+   "replacement": "avr/io.h",
+   "helpers": [],
+   "requires": [
+    "direct_register_access"
+   ],
+   "status": "unsupported",
+   "severity": "error",
+   "confidence": 0.99,
+   "explanation": "AVR register definitions are meaningless on QNX.",
+   "manual_review": true,
+   "adapter": "pl_compat.h"
+  },
+  {
+   "api": "avr/interrupt.h",
+   "platform": "arduino",
+   "kind": "include",
+   "category": "interrupt",
+   "strategy": "manual",
+   "replacement": "avr/interrupt.h",
+   "helpers": [],
+   "requires": [],
+   "status": "unsupported",
+   "severity": "error",
+   "confidence": 0.99,
+   "explanation": "AVR interrupts do not exist on QNX.",
+   "manual_review": true,
+   "adapter": "pl_compat.h"
+  },
+  {
+   "api": "util/delay.h",
+   "platform": "arduino",
+   "kind": "include",
+   "category": "timing",
+   "strategy": "manual",
+   "replacement": "util/delay.h",
+   "helpers": [],
+   "requires": [],
+   "status": "supported_with_adapter",
+   "severity": "warning",
+   "confidence": 0.9,
+   "explanation": "Busy-wait _delay_ms() should become pl_delay_ms() (sleep, not busy-wait).",
+   "manual_review": true,
+   "adapter": "pl_compat.h",
+   "suggestion": "pl_delay_ms()"
+  },
+  {
+   "api": "avr/pgmspace.h",
+   "platform": "arduino",
+   "kind": "include",
+   "category": "header",
+   "strategy": "manual",
+   "replacement": "avr/pgmspace.h",
+   "helpers": [],
+   "requires": [],
+   "status": "supported_with_adapter",
+   "severity": "info",
+   "confidence": 0.9,
+   "explanation": "PROGMEM is a no-op on a von-Neumann OS; pgm_read_* must become plain reads.",
+   "manual_review": true,
+   "adapter": "pl_compat.h"
+  },
+  {
+   "api": "A0",
+   "platform": "arduino",
+   "kind": "identifier",
+   "category": "adc",
+   "strategy": "helper",
+   "replacement": "A0",
+   "helpers": [
+    "hal_adc"
+   ],
+   "requires": [
+    "adc"
+   ],
+   "status": "supported_with_adapter",
+   "severity": "warning",
+   "confidence": 0.9,
+   "explanation": "Analog channel constant A0: mapped to ADC channel index 0 (NOT Arduino Uno pin number 14+0). Needs an ADC backend.",
+   "manual_review": true,
+   "adapter": "pl_compat.h"
+  },
+  {
+   "api": "A1",
+   "platform": "arduino",
+   "kind": "identifier",
+   "category": "adc",
+   "strategy": "helper",
+   "replacement": "A1",
+   "helpers": [
+    "hal_adc"
+   ],
+   "requires": [
+    "adc"
+   ],
+   "status": "supported_with_adapter",
+   "severity": "warning",
+   "confidence": 0.9,
+   "explanation": "Analog channel constant A1: mapped to ADC channel index 1 (NOT Arduino Uno pin number 14+1). Needs an ADC backend.",
+   "manual_review": true,
+   "adapter": "pl_compat.h"
+  },
+  {
+   "api": "A2",
+   "platform": "arduino",
+   "kind": "identifier",
+   "category": "adc",
+   "strategy": "helper",
+   "replacement": "A2",
+   "helpers": [
+    "hal_adc"
+   ],
+   "requires": [
+    "adc"
+   ],
+   "status": "supported_with_adapter",
+   "severity": "warning",
+   "confidence": 0.9,
+   "explanation": "Analog channel constant A2: mapped to ADC channel index 2 (NOT Arduino Uno pin number 14+2). Needs an ADC backend.",
+   "manual_review": true,
+   "adapter": "pl_compat.h"
+  },
+  {
+   "api": "A3",
+   "platform": "arduino",
+   "kind": "identifier",
+   "category": "adc",
+   "strategy": "helper",
+   "replacement": "A3",
+   "helpers": [
+    "hal_adc"
+   ],
+   "requires": [
+    "adc"
+   ],
+   "status": "supported_with_adapter",
+   "severity": "warning",
+   "confidence": 0.9,
+   "explanation": "Analog channel constant A3: mapped to ADC channel index 3 (NOT Arduino Uno pin number 14+3). Needs an ADC backend.",
+   "manual_review": true,
+   "adapter": "pl_compat.h"
+  },
+  {
+   "api": "A4",
+   "platform": "arduino",
+   "kind": "identifier",
+   "category": "adc",
+   "strategy": "helper",
+   "replacement": "A4",
+   "helpers": [
+    "hal_adc"
+   ],
+   "requires": [
+    "adc"
+   ],
+   "status": "supported_with_adapter",
+   "severity": "warning",
+   "confidence": 0.9,
+   "explanation": "Analog channel constant A4: mapped to ADC channel index 4 (NOT Arduino Uno pin number 14+4). Needs an ADC backend.",
+   "manual_review": true,
+   "adapter": "pl_compat.h"
+  },
+  {
+   "api": "A5",
+   "platform": "arduino",
+   "kind": "identifier",
+   "category": "adc",
+   "strategy": "helper",
+   "replacement": "A5",
+   "helpers": [
+    "hal_adc"
+   ],
+   "requires": [
+    "adc"
+   ],
+   "status": "supported_with_adapter",
+   "severity": "warning",
+   "confidence": 0.9,
+   "explanation": "Analog channel constant A5: mapped to ADC channel index 5 (NOT Arduino Uno pin number 14+5). Needs an ADC backend.",
+   "manual_review": true,
+   "adapter": "pl_compat.h"
+  },
+  {
+   "api": "A6",
+   "platform": "arduino",
+   "kind": "identifier",
+   "category": "adc",
+   "strategy": "helper",
+   "replacement": "A6",
+   "helpers": [
+    "hal_adc"
+   ],
+   "requires": [
+    "adc"
+   ],
+   "status": "supported_with_adapter",
+   "severity": "warning",
+   "confidence": 0.9,
+   "explanation": "Analog channel constant A6: mapped to ADC channel index 6 (NOT Arduino Uno pin number 14+6). Needs an ADC backend.",
+   "manual_review": true,
+   "adapter": "pl_compat.h"
+  },
+  {
+   "api": "A7",
+   "platform": "arduino",
+   "kind": "identifier",
+   "category": "adc",
+   "strategy": "helper",
+   "replacement": "A7",
+   "helpers": [
+    "hal_adc"
+   ],
+   "requires": [
+    "adc"
+   ],
+   "status": "supported_with_adapter",
+   "severity": "warning",
+   "confidence": 0.9,
+   "explanation": "Analog channel constant A7: mapped to ADC channel index 7 (NOT Arduino Uno pin number 14+7). Needs an ADC backend.",
+   "manual_review": true,
+   "adapter": "pl_compat.h"
+  },
+  {
+   "api": "LED_BUILTIN",
+   "platform": "arduino",
+   "kind": "identifier",
+   "category": "gpio",
+   "strategy": "manual",
+   "replacement": "LED_BUILTIN",
+   "helpers": [],
+   "requires": [
+    "gpio"
+   ],
+   "status": "driver_required",
+   "severity": "error",
+   "confidence": 0.9,
+   "explanation": "LED_BUILTIN is board specific. Define it for your target (e.g. -DLED_BUILTIN=<gpio>) and provide a GPIO backend.",
+   "manual_review": true,
+   "adapter": "pl_compat.h"
+  }
+ ]
+}

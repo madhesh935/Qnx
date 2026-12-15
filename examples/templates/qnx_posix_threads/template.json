@@ -1,0 +1,12 @@
+{
+  "id": "qnx_posix_threads",
+  "name": "POSIX multithreading",
+  "description": "Producer/consumer with pthread mutex + condition variable (priority inheritance mutex).",
+  "platform": "qnx",
+  "arch": "x86_64",
+  "language": "c",
+  "sources": [
+    "threads.c"
+  ],
+  "output": "threads"
+}

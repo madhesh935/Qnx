@@ -1,0 +1,735 @@
+{
+ "name": "generic_to_qnx",
+ "description": "Generic embedded C and ESP-IDF to QNX; POSIX/QNX API availability table",
+ "source_platform": "generic",
+ "destination": "qnx",
+ "rules": [
+  {
+   "api": "_delay_ms",
+   "platform": "generic",
+   "kind": "call",
+   "category": "timing",
+   "strategy": "helper",
+   "replacement": "pl_delay_ms",
+   "helpers": [
+    "time_ms"
+   ],
+   "requires": [],
+   "status": "supported_with_adapter",
+   "severity": "warning",
+   "confidence": 0.7,
+   "explanation": "Busy-wait on AVR becomes a sleep on QNX (CPU is yielded).",
+   "manual_review": true,
+   "adapter": "pl_compat.h"
+  },
+  {
+   "api": "_delay_us",
+   "platform": "generic",
+   "kind": "call",
+   "category": "timing",
+   "strategy": "helper",
+   "replacement": "pl_delay_us",
+   "helpers": [
+    "time_ms"
+   ],
+   "requires": [],
+   "status": "supported_with_adapter",
+   "severity": "warning",
+   "confidence": 0.7,
+   "explanation": "Busy-wait becomes nanosleep(); short delays have OS-scheduling latency.",
+   "manual_review": true,
+   "adapter": "pl_compat.h"
+  },
+  {
+   "api": "HAL_Delay",
+   "platform": "generic",
+   "kind": "call",
+   "category": "timing",
+   "strategy": "helper",
+   "replacement": "pl_delay_ms",
+   "helpers": [
+    "time_ms"
+   ],
+   "requires": [],
+   "status": "supported_with_adapter",
+   "severity": "warning",
+   "confidence": 0.8,
+   "explanation": "STM32 HAL_Delay(ms) -> millisecond sleep helper.",
+   "manual_review": true,
+   "adapter": "pl_compat.h"
+  },
+  {
+   "api": "HAL_GetTick",
+   "platform": "generic",
+   "kind": "call",
+   "category": "timing",
+   "strategy": "helper",
+   "replacement": "pl_millis",
+   "helpers": [
+    "time_ms"
+   ],
+   "requires": [],
+   "status": "supported_with_adapter",
+   "severity": "warning",
+   "confidence": 0.8,
+   "explanation": "HAL_GetTick() returns ms since start -> pl_millis().",
+   "manual_review": true,
+   "adapter": "pl_compat.h"
+  },
+  {
+   "api": "sei",
+   "platform": "generic",
+   "kind": "call",
+   "category": "interrupt",
+   "strategy": "manual",
+   "replacement": "sei",
+   "helpers": [],
+   "requires": [],
+   "status": "unsupported",
+   "severity": "error",
+   "confidence": 0.9,
+   "explanation": "Global interrupt enable does not exist in a user-space QNX process.",
+   "manual_review": true,
+   "adapter": "pl_compat.h"
+  },
+  {
+   "api": "cli",
+   "platform": "generic",
+   "kind": "call",
+   "category": "interrupt",
+   "strategy": "manual",
+   "replacement": "cli",
+   "helpers": [],
+   "requires": [],
+   "status": "unsupported",
+   "severity": "error",
+   "confidence": 0.9,
+   "explanation": "Global interrupt disable does not exist in a user-space QNX process.",
+   "manual_review": true,
+   "adapter": "pl_compat.h"
+  },
+  {
+   "api": "__disable_irq",
+   "platform": "generic",
+   "kind": "call",
+   "category": "interrupt",
+   "strategy": "manual",
+   "replacement": "__disable_irq",
+   "helpers": [],
+   "requires": [],
+   "status": "unsupported",
+   "severity": "error",
+   "confidence": 0.9,
+   "explanation": "Use mutexes or driver-level InterruptLock().",
+   "manual_review": true,
+   "adapter": "pl_compat.h"
+  },
+  {
+   "api": "__enable_irq",
+   "platform": "generic",
+   "kind": "call",
+   "category": "interrupt",
+   "strategy": "manual",
+   "replacement": "__enable_irq",
+   "helpers": [],
+   "requires": [],
+   "status": "unsupported",
+   "severity": "error",
+   "confidence": 0.9,
+   "explanation": "Use mutexes or driver-level InterruptUnlock().",
+   "manual_review": true,
+   "adapter": "pl_compat.h"
+  },
+  {
+   "api": "gpio_set_level",
+   "platform": "generic",
+   "kind": "call",
+   "category": "gpio",
+   "strategy": "manual",
+   "replacement": "gpio_set_level",
+   "helpers": [],
+   "requires": [
+    "gpio"
+   ],
+   "status": "driver_required",
+   "severity": "error",
+   "confidence": 0.85,
+   "explanation": "ESP-IDF GPIO API; route through pl_hal_gpio_write() once a QNX GPIO backend is verified.",
+   "manual_review": true,
+   "adapter": "pl_compat.h"
+  },
+  {
+   "api": "gpio_get_level",
+   "platform": "generic",
+   "kind": "call",
+   "category": "gpio",
+   "strategy": "manual",
+   "replacement": "gpio_get_level",
+   "helpers": [],
+   "requires": [
+    "gpio"
+   ],
+   "status": "driver_required",
+   "severity": "error",
+   "confidence": 0.85,
+   "explanation": "ESP-IDF GPIO API; route through pl_hal_gpio_read().",
+   "manual_review": true,
+   "adapter": "pl_compat.h"
+  },
+  {
+   "api": "adc1_get_raw",
+   "platform": "generic",
+   "kind": "call",
+   "category": "adc",
+   "strategy": "manual",
+   "replacement": "adc1_get_raw",
+   "helpers": [],
+   "requires": [
+    "adc"
+   ],
+   "status": "driver_required",
+   "severity": "error",
+   "confidence": 0.85,
+   "explanation": "ESP-IDF ADC API; needs an ADC driver on the QNX target.",
+   "manual_review": true,
+   "adapter": "pl_compat.h"
+  },
+  {
+   "api": "esp_timer_get_time",
+   "platform": "generic",
+   "kind": "call",
+   "category": "timing",
+   "strategy": "helper",
+   "replacement": "pl_micros",
+   "helpers": [
+    "time_ms"
+   ],
+   "requires": [],
+   "status": "supported_with_adapter",
+   "severity": "warning",
+   "confidence": 0.7,
+   "explanation": "Returns int64 microseconds in ESP-IDF; pl_micros() is 32-bit and wraps - review.",
+   "manual_review": true,
+   "adapter": "pl_compat.h"
+  },
+  {
+   "api": "app_main",
+   "platform": "generic",
+   "kind": "call",
+   "category": "entry",
+   "strategy": "manual",
+   "replacement": "app_main",
+   "helpers": [],
+   "requires": [],
+   "status": "supported_with_adapter",
+   "severity": "warning",
+   "confidence": 0.8,
+   "explanation": "ESP-IDF entry point; QNX needs main().",
+   "manual_review": true,
+   "adapter": "pl_compat.h",
+   "suggestion": "int main(void) { app_main(); for(;;) pause(); }"
+  },
+  {
+   "api": "ESP_LOGI",
+   "platform": "generic",
+   "kind": "call",
+   "category": "logging",
+   "strategy": "manual",
+   "replacement": "ESP_LOGI",
+   "helpers": [],
+   "requires": [],
+   "status": "supported_with_adapter",
+   "severity": "info",
+   "confidence": 0.8,
+   "explanation": "Replace with fprintf(stderr, ...) or slog2f().",
+   "manual_review": true,
+   "adapter": "pl_compat.h"
+  },
+  {
+   "api": "pthread_create",
+   "platform": "posix",
+   "kind": "call",
+   "category": "threads",
+   "strategy": "none",
+   "replacement": "pthread_create",
+   "helpers": [],
+   "requires": [
+    "threads"
+   ],
+   "status": "supported",
+   "severity": "info",
+   "confidence": 0.95,
+   "explanation": "Available on QNX Neutrino.",
+   "manual_review": false,
+   "adapter": "pl_compat.h"
+  },
+  {
+   "api": "pthread_mutex_lock",
+   "platform": "posix",
+   "kind": "call",
+   "category": "threads",
+   "strategy": "none",
+   "replacement": "pthread_mutex_lock",
+   "helpers": [],
+   "requires": [
+    "threads"
+   ],
+   "status": "supported",
+   "severity": "info",
+   "confidence": 0.95,
+   "explanation": "Available on QNX Neutrino.",
+   "manual_review": false,
+   "adapter": "pl_compat.h"
+  },
+  {
+   "api": "clock_gettime",
+   "platform": "posix",
+   "kind": "call",
+   "category": "timers",
+   "strategy": "none",
+   "replacement": "clock_gettime",
+   "helpers": [],
+   "requires": [
+    "timers"
+   ],
+   "status": "supported",
+   "severity": "info",
+   "confidence": 0.95,
+   "explanation": "Available on QNX Neutrino.",
+   "manual_review": false,
+   "adapter": "pl_compat.h"
+  },
+  {
+   "api": "clock_nanosleep",
+   "platform": "posix",
+   "kind": "call",
+   "category": "timers",
+   "strategy": "none",
+   "replacement": "clock_nanosleep",
+   "helpers": [],
+   "requires": [
+    "timers"
+   ],
+   "status": "supported",
+   "severity": "info",
+   "confidence": 0.95,
+   "explanation": "Available on QNX Neutrino.",
+   "manual_review": false,
+   "adapter": "pl_compat.h"
+  },
+  {
+   "api": "nanosleep",
+   "platform": "posix",
+   "kind": "call",
+   "category": "timers",
+   "strategy": "none",
+   "replacement": "nanosleep",
+   "helpers": [],
+   "requires": [
+    "timers"
+   ],
+   "status": "supported",
+   "severity": "info",
+   "confidence": 0.95,
+   "explanation": "Available on QNX Neutrino.",
+   "manual_review": false,
+   "adapter": "pl_compat.h"
+  },
+  {
+   "api": "sched_setscheduler",
+   "platform": "posix",
+   "kind": "call",
+   "category": "real_time_sched",
+   "strategy": "none",
+   "replacement": "sched_setscheduler",
+   "helpers": [],
+   "requires": [
+    "real_time_sched"
+   ],
+   "status": "supported",
+   "severity": "info",
+   "confidence": 0.95,
+   "explanation": "Available on QNX Neutrino.",
+   "manual_review": false,
+   "adapter": "pl_compat.h"
+  },
+  {
+   "api": "pthread_setschedparam",
+   "platform": "posix",
+   "kind": "call",
+   "category": "real_time_sched",
+   "strategy": "none",
+   "replacement": "pthread_setschedparam",
+   "helpers": [],
+   "requires": [
+    "real_time_sched"
+   ],
+   "status": "supported",
+   "severity": "info",
+   "confidence": 0.95,
+   "explanation": "Available on QNX Neutrino.",
+   "manual_review": false,
+   "adapter": "pl_compat.h"
+  },
+  {
+   "api": "timer_create",
+   "platform": "posix",
+   "kind": "call",
+   "category": "timers",
+   "strategy": "none",
+   "replacement": "timer_create",
+   "helpers": [],
+   "requires": [
+    "timers"
+   ],
+   "status": "supported",
+   "severity": "info",
+   "confidence": 0.95,
+   "explanation": "Available on QNX Neutrino.",
+   "manual_review": false,
+   "adapter": "pl_compat.h"
+  },
+  {
+   "api": "sem_wait",
+   "platform": "posix",
+   "kind": "call",
+   "category": "threads",
+   "strategy": "none",
+   "replacement": "sem_wait",
+   "helpers": [],
+   "requires": [
+    "threads"
+   ],
+   "status": "supported",
+   "severity": "info",
+   "confidence": 0.95,
+   "explanation": "Available on QNX Neutrino.",
+   "manual_review": false,
+   "adapter": "pl_compat.h"
+  },
+  {
+   "api": "sem_post",
+   "platform": "posix",
+   "kind": "call",
+   "category": "threads",
+   "strategy": "none",
+   "replacement": "sem_post",
+   "helpers": [],
+   "requires": [
+    "threads"
+   ],
+   "status": "supported",
+   "severity": "info",
+   "confidence": 0.95,
+   "explanation": "Available on QNX Neutrino.",
+   "manual_review": false,
+   "adapter": "pl_compat.h"
+  },
+  {
+   "api": "mq_open",
+   "platform": "posix",
+   "kind": "call",
+   "category": "threads",
+   "strategy": "none",
+   "replacement": "mq_open",
+   "helpers": [],
+   "requires": [
+    "threads"
+   ],
+   "status": "supported",
+   "severity": "info",
+   "confidence": 0.95,
+   "explanation": "Available on QNX Neutrino.",
+   "manual_review": false,
+   "adapter": "pl_compat.h"
+  },
+  {
+   "api": "MsgSend",
+   "platform": "posix",
+   "kind": "call",
+   "category": "ipc_native",
+   "strategy": "none",
+   "replacement": "MsgSend",
+   "helpers": [],
+   "requires": [
+    "ipc_native"
+   ],
+   "status": "supported",
+   "severity": "info",
+   "confidence": 0.95,
+   "explanation": "QNX native IPC; only works between processes on a QNX target.",
+   "manual_review": false,
+   "adapter": "pl_compat.h"
+  },
+  {
+   "api": "MsgReceive",
+   "platform": "posix",
+   "kind": "call",
+   "category": "ipc_native",
+   "strategy": "none",
+   "replacement": "MsgReceive",
+   "helpers": [],
+   "requires": [
+    "ipc_native"
+   ],
+   "status": "supported",
+   "severity": "info",
+   "confidence": 0.95,
+   "explanation": "QNX native IPC; only works between processes on a QNX target.",
+   "manual_review": false,
+   "adapter": "pl_compat.h"
+  },
+  {
+   "api": "MsgReply",
+   "platform": "posix",
+   "kind": "call",
+   "category": "ipc_native",
+   "strategy": "none",
+   "replacement": "MsgReply",
+   "helpers": [],
+   "requires": [
+    "ipc_native"
+   ],
+   "status": "supported",
+   "severity": "info",
+   "confidence": 0.95,
+   "explanation": "QNX native IPC; only works between processes on a QNX target.",
+   "manual_review": false,
+   "adapter": "pl_compat.h"
+  },
+  {
+   "api": "ChannelCreate",
+   "platform": "posix",
+   "kind": "call",
+   "category": "ipc_native",
+   "strategy": "none",
+   "replacement": "ChannelCreate",
+   "helpers": [],
+   "requires": [
+    "ipc_native"
+   ],
+   "status": "supported",
+   "severity": "info",
+   "confidence": 0.95,
+   "explanation": "QNX native IPC; only works between processes on a QNX target.",
+   "manual_review": false,
+   "adapter": "pl_compat.h"
+  },
+  {
+   "api": "ConnectAttach",
+   "platform": "posix",
+   "kind": "call",
+   "category": "ipc_native",
+   "strategy": "none",
+   "replacement": "ConnectAttach",
+   "helpers": [],
+   "requires": [
+    "ipc_native"
+   ],
+   "status": "supported",
+   "severity": "info",
+   "confidence": 0.95,
+   "explanation": "QNX native IPC; only works between processes on a QNX target.",
+   "manual_review": false,
+   "adapter": "pl_compat.h"
+  },
+  {
+   "api": "InterruptAttach",
+   "platform": "posix",
+   "kind": "call",
+   "category": "interrupts",
+   "strategy": "none",
+   "replacement": "InterruptAttach",
+   "helpers": [],
+   "requires": [
+    "interrupts"
+   ],
+   "status": "supported",
+   "severity": "info",
+   "confidence": 0.95,
+   "explanation": "Available on QNX Neutrino.",
+   "manual_review": false,
+   "adapter": "pl_compat.h"
+  },
+  {
+   "api": "InterruptAttachEvent",
+   "platform": "posix",
+   "kind": "call",
+   "category": "interrupts",
+   "strategy": "none",
+   "replacement": "InterruptAttachEvent",
+   "helpers": [],
+   "requires": [
+    "interrupts"
+   ],
+   "status": "supported",
+   "severity": "info",
+   "confidence": 0.95,
+   "explanation": "Available on QNX Neutrino.",
+   "manual_review": false,
+   "adapter": "pl_compat.h"
+  },
+  {
+   "api": "mmap_device_io",
+   "platform": "posix",
+   "kind": "call",
+   "category": "direct_register_access",
+   "strategy": "none",
+   "replacement": "mmap_device_io",
+   "helpers": [],
+   "requires": [
+    "direct_register_access"
+   ],
+   "status": "supported",
+   "severity": "info",
+   "confidence": 0.95,
+   "explanation": "QNX device memory mapping; requires privileges and board-specific addresses.",
+   "manual_review": false,
+   "adapter": "pl_compat.h"
+  },
+  {
+   "api": "mmap_device_memory",
+   "platform": "posix",
+   "kind": "call",
+   "category": "direct_register_access",
+   "strategy": "none",
+   "replacement": "mmap_device_memory",
+   "helpers": [],
+   "requires": [
+    "direct_register_access"
+   ],
+   "status": "supported",
+   "severity": "info",
+   "confidence": 0.95,
+   "explanation": "QNX device memory mapping; requires privileges and board-specific addresses.",
+   "manual_review": false,
+   "adapter": "pl_compat.h"
+  },
+  {
+   "api": "malloc",
+   "platform": "posix",
+   "kind": "call",
+   "category": "dynamic_memory",
+   "strategy": "none",
+   "replacement": "malloc",
+   "helpers": [],
+   "requires": [
+    "dynamic_memory"
+   ],
+   "status": "supported",
+   "severity": "info",
+   "confidence": 0.95,
+   "explanation": "Dynamic allocation available; avoid in hard real-time paths (non-deterministic latency).",
+   "manual_review": false,
+   "adapter": "pl_compat.h"
+  },
+  {
+   "api": "calloc",
+   "platform": "posix",
+   "kind": "call",
+   "category": "dynamic_memory",
+   "strategy": "none",
+   "replacement": "calloc",
+   "helpers": [],
+   "requires": [
+    "dynamic_memory"
+   ],
+   "status": "supported",
+   "severity": "info",
+   "confidence": 0.95,
+   "explanation": "Dynamic allocation available; avoid in hard real-time paths (non-deterministic latency).",
+   "manual_review": false,
+   "adapter": "pl_compat.h"
+  },
+  {
+   "api": "realloc",
+   "platform": "posix",
+   "kind": "call",
+   "category": "dynamic_memory",
+   "strategy": "none",
+   "replacement": "realloc",
+   "helpers": [],
+   "requires": [
+    "dynamic_memory"
+   ],
+   "status": "supported",
+   "severity": "info",
+   "confidence": 0.95,
+   "explanation": "Dynamic allocation available; avoid in hard real-time paths (non-deterministic latency).",
+   "manual_review": false,
+   "adapter": "pl_compat.h"
+  },
+  {
+   "api": "free",
+   "platform": "posix",
+   "kind": "call",
+   "category": "dynamic_memory",
+   "strategy": "none",
+   "replacement": "free",
+   "helpers": [],
+   "requires": [
+    "dynamic_memory"
+   ],
+   "status": "supported",
+   "severity": "info",
+   "confidence": 0.95,
+   "explanation": "Dynamic allocation available; avoid in hard real-time paths (non-deterministic latency).",
+   "manual_review": false,
+   "adapter": "pl_compat.h"
+  },
+  {
+   "api": "socket",
+   "platform": "posix",
+   "kind": "call",
+   "category": "network",
+   "strategy": "none",
+   "replacement": "socket",
+   "helpers": [],
+   "requires": [
+    "network"
+   ],
+   "status": "supported",
+   "severity": "info",
+   "confidence": 0.95,
+   "explanation": "Available on QNX Neutrino.",
+   "manual_review": false,
+   "adapter": "pl_compat.h"
+  },
+  {
+   "api": "fopen",
+   "platform": "posix",
+   "kind": "call",
+   "category": "filesystem",
+   "strategy": "none",
+   "replacement": "fopen",
+   "helpers": [],
+   "requires": [
+    "filesystem"
+   ],
+   "status": "supported",
+   "severity": "info",
+   "confidence": 0.95,
+   "explanation": "Available on QNX Neutrino.",
+   "manual_review": false,
+   "adapter": "pl_compat.h"
+  },
+  {
+   "api": "open",
+   "platform": "posix",
+   "kind": "call",
+   "category": "filesystem",
+   "strategy": "none",
+   "replacement": "open",
+   "helpers": [],
+   "requires": [
+    "filesystem"
+   ],
+   "status": "supported",
+   "severity": "info",
+   "confidence": 0.95,
+   "explanation": "Available on QNX Neutrino.",
+   "manual_review": false,
+   "adapter": "pl_compat.h"
+  }
+ ]
+}

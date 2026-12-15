@@ -1,0 +1,141 @@
+{
+  "id": "arduino_uno",
+  "board": "Arduino Uno R3 (ATmega328P)",
+  "kind": "physical",
+  "architecture": "avr",
+  "qnx_arch": null,
+  "operating_system": "None (bare metal)",
+  "toolchain_adapter": "arduino",
+  "fqbn": "arduino:avr:uno",
+  "cpu": {
+    "description": "ATmega328P 8-bit AVR @ 16 MHz",
+    "capabilities": [
+      "8-bit",
+      "no FPU",
+      "no MMU"
+    ],
+    "basis": "static-reference"
+  },
+  "memory": {
+    "known": "32 KB flash, 2 KB SRAM, 1 KB EEPROM",
+    "basis": "static-reference"
+  },
+  "frameworks": [
+    "Arduino"
+  ],
+  "interfaces": [
+    "14 digital I/O",
+    "6 PWM",
+    "6 ADC (10-bit)",
+    "UART",
+    "SPI",
+    "I2C"
+  ],
+  "capabilities": {
+    "gpio": {
+      "status": "supported",
+      "note": "14 digital pins.",
+      "verified": false,
+      "basis": "static-reference"
+    },
+    "adc": {
+      "status": "supported",
+      "note": "10-bit, 6 channels.",
+      "verified": false,
+      "basis": "static-reference"
+    },
+    "pwm": {
+      "status": "supported",
+      "note": "6 PWM pins (8-bit).",
+      "verified": false,
+      "basis": "static-reference"
+    },
+    "uart": {
+      "status": "supported",
+      "note": "1 hardware UART.",
+      "verified": false,
+      "basis": "static-reference"
+    },
+    "spi": {
+      "status": "supported",
+      "note": "1 SPI.",
+      "verified": false,
+      "basis": "static-reference"
+    },
+    "i2c": {
+      "status": "supported",
+      "note": "1 I2C (TWI).",
+      "verified": false,
+      "basis": "static-reference"
+    },
+    "timers": {
+      "status": "supported",
+      "note": "Timer0/1/2 (millis() uses Timer0).",
+      "verified": false,
+      "basis": "static-reference"
+    },
+    "threads": {
+      "status": "unsupported",
+      "note": "No OS, no threads.",
+      "verified": false,
+      "basis": "static-reference"
+    },
+    "ipc_native": {
+      "status": "unsupported",
+      "note": "None.",
+      "verified": false,
+      "basis": "static-reference"
+    },
+    "real_time_sched": {
+      "status": "unsupported",
+      "note": "No scheduler.",
+      "verified": false,
+      "basis": "static-reference"
+    },
+    "interrupts": {
+      "status": "supported",
+      "note": "External and pin-change interrupts.",
+      "verified": false,
+      "basis": "static-reference"
+    },
+    "network": {
+      "status": "unsupported",
+      "note": "No networking.",
+      "verified": false,
+      "basis": "static-reference"
+    },
+    "filesystem": {
+      "status": "unsupported",
+      "note": "No filesystem (EEPROM only).",
+      "verified": false,
+      "basis": "static-reference"
+    },
+    "dynamic_memory": {
+      "status": "supported_with_adapter",
+      "note": "malloc exists but 2 KB SRAM makes it inadvisable.",
+      "verified": false,
+      "basis": "static-reference"
+    },
+    "direct_register_access": {
+      "status": "supported",
+      "note": "AVR registers (PORTx/DDRx) - not portable.",
+      "verified": false,
+      "basis": "static-reference"
+    }
+  },
+  "constraints": [
+    "Very small RAM: migrating FROM this board to QNX is mostly a one-way concern; migrating TO it is rarely feasible."
+  ],
+  "references": [
+    {
+      "title": "Arduino Uno Rev3",
+      "url": "https://docs.arduino.cc/hardware/uno-rev3/"
+    },
+    {
+      "title": "ATmega328P datasheet",
+      "url": "https://www.microchip.com/en-us/product/ATmega328P"
+    }
+  ],
+  "profile_kind": "static-reference",
+  "schema_version": 1
+}

@@ -1,0 +1,78 @@
+{
+  "name": "pocketlink",
+  "productName": "PocketLink",
+  "version": "0.1.0",
+  "description": "Intelligent cross-platform embedded development and QNX real-time engineering studio",
+  "main": "dist-electron/main.js",
+  "type": "module",
+  "license": "Apache-2.0",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "build:electron": "tsc -p tsconfig.electron.json && node scripts/rename-cjs.mjs",
+    "electron": "npm run build:electron && electron .",
+    "electron:dev": "npm run build:electron && VITE_DEV_SERVER_URL=http://localhost:5173 electron .",
+    "dist": "npm run build && npm run build:electron && electron-builder",
+    "typecheck": "tsc --noEmit"
+  },
+  "build": {
+    "appId": "dev.pocketlink.studio",
+    "productName": "PocketLink",
+    "files": [
+      "dist/**",
+      "dist-electron/**",
+      "package.json"
+    ],
+    "extraResources": [
+      {
+        "from": "../backend",
+        "to": "backend",
+        "filter": [
+          "app/**",
+          "requirements.txt"
+        ]
+      },
+      {
+        "from": "../hardware_profiles",
+        "to": "hardware_profiles"
+      },
+      {
+        "from": "../migration_rules",
+        "to": "migration_rules"
+      },
+      {
+        "from": "../qnx",
+        "to": "qnx"
+      }
+    ],
+    "win": {
+      "target": "nsis"
+    },
+    "linux": {
+      "target": "AppImage",
+      "category": "Development"
+    }
+  },
+  "dependencies": {
+    "@monaco-editor/react": "^4.7.0",
+    "lucide-react": "^1.92.0",
+    "monaco-editor": "^0.58.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "recharts": "^3.11.3",
+    "zustand": "^5.1.0"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.3.1",
+    "autoprefixer": "^10.7.1",
+    "electron": "^45.7.0",
+    "electron-builder": "^26.18.0",
+    "postcss": "^8.5.35",
+    "tailwindcss": "^3.4.19",
+    "typescript": "^7.0.2",
+    "vite": "^8.4.4"
+  }
+}

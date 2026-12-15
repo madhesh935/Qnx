@@ -1,0 +1,12 @@
+{
+  "id": "freertos_producer_consumer",
+  "name": "FreeRTOS producer/consumer",
+  "description": "FreeRTOS queue/semaphore sample - migrate it to QNX/POSIX with Migration Studio.",
+  "platform": "generic",
+  "arch": "x86_64",
+  "language": "c",
+  "sources": [
+    "main.c"
+  ],
+  "output": "app"
+}

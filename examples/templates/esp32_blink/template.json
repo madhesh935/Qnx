@@ -1,0 +1,12 @@
+{
+  "id": "esp32_blink",
+  "name": "ESP32 blink (ESP-IDF)",
+  "description": "ESP-IDF GPIO blink. Requires ESP-IDF and a real board to flash.",
+  "platform": "esp32",
+  "arch": "x86_64",
+  "language": "c",
+  "sources": [
+    "main/main.c"
+  ],
+  "output": "pocketlink_blink"
+}

@@ -1,0 +1,146 @@
+{
+  "id": "esp32",
+  "board": "ESP32 development board (ESP32-WROOM class)",
+  "kind": "physical",
+  "architecture": "xtensa-lx6",
+  "qnx_arch": null,
+  "operating_system": "FreeRTOS (ESP-IDF)",
+  "toolchain_adapter": "esp32",
+  "cpu": {
+    "description": "Dual-core Xtensa LX6 up to 240 MHz",
+    "capabilities": [
+      "Wi-Fi",
+      "Bluetooth",
+      "FPU (single precision)"
+    ],
+    "basis": "static-reference"
+  },
+  "memory": {
+    "known": "520 KB SRAM (module flash/PSRAM varies by board)",
+    "basis": "static-reference"
+  },
+  "frameworks": [
+    "ESP-IDF",
+    "Arduino-ESP32",
+    "FreeRTOS"
+  ],
+  "interfaces": [
+    "GPIO",
+    "UART x3",
+    "SPI",
+    "I2C x2",
+    "PWM (LEDC)",
+    "ADC (12-bit)",
+    "DAC x2",
+    "I2S",
+    "CAN (TWAI)"
+  ],
+  "capabilities": {
+    "gpio": {
+      "status": "supported",
+      "note": "ESP-IDF gpio driver.",
+      "verified": false,
+      "basis": "static-reference"
+    },
+    "adc": {
+      "status": "supported",
+      "note": "12-bit SAR ADC (ADC2 is unavailable while Wi-Fi is active).",
+      "verified": false,
+      "basis": "static-reference"
+    },
+    "pwm": {
+      "status": "supported",
+      "note": "LEDC / MCPWM.",
+      "verified": false,
+      "basis": "static-reference"
+    },
+    "uart": {
+      "status": "supported",
+      "note": "3 UART controllers.",
+      "verified": false,
+      "basis": "static-reference"
+    },
+    "spi": {
+      "status": "supported",
+      "note": "SPI master/slave.",
+      "verified": false,
+      "basis": "static-reference"
+    },
+    "i2c": {
+      "status": "supported",
+      "note": "2 I2C controllers.",
+      "verified": false,
+      "basis": "static-reference"
+    },
+    "timers": {
+      "status": "supported",
+      "note": "esp_timer / FreeRTOS timers.",
+      "verified": false,
+      "basis": "static-reference"
+    },
+    "threads": {
+      "status": "supported_with_adapter",
+      "note": "FreeRTOS tasks (not POSIX pthreads natively; ESP-IDF provides a pthread wrapper).",
+      "verified": false,
+      "basis": "static-reference"
+    },
+    "ipc_native": {
+      "status": "unsupported",
+      "note": "QNX native IPC does not exist on this target.",
+      "verified": false,
+      "basis": "static-reference"
+    },
+    "real_time_sched": {
+      "status": "supported_with_adapter",
+      "note": "FreeRTOS priority scheduling; no POSIX SCHED_FIFO guarantees.",
+      "verified": false,
+      "basis": "static-reference"
+    },
+    "interrupts": {
+      "status": "supported",
+      "note": "ESP-IDF interrupt allocation API.",
+      "verified": false,
+      "basis": "static-reference"
+    },
+    "network": {
+      "status": "supported",
+      "note": "Wi-Fi / Ethernet (board dependent).",
+      "verified": false,
+      "basis": "static-reference"
+    },
+    "filesystem": {
+      "status": "supported_with_adapter",
+      "note": "SPIFFS/LittleFS/FAT on flash.",
+      "verified": false,
+      "basis": "static-reference"
+    },
+    "dynamic_memory": {
+      "status": "supported",
+      "note": "heap_caps_malloc / malloc.",
+      "verified": false,
+      "basis": "static-reference"
+    },
+    "direct_register_access": {
+      "status": "supported",
+      "note": "Possible (soc registers) but not portable.",
+      "verified": false,
+      "basis": "static-reference"
+    }
+  },
+  "constraints": [
+    "Not a QNX target; use ESP-IDF toolchain.",
+    "Flash/upload requires a real board on a serial port."
+  ],
+  "references": [
+    {
+      "title": "ESP-IDF Programming Guide",
+      "url": "https://docs.espressif.com/projects/esp-idf/en/latest/esp32/"
+    },
+    {
+      "title": "ESP32 Technical Reference Manual",
+      "url": "https://www.espressif.com/en/support/documents/technical-documents"
+    }
+  ],
+  "profile_kind": "static-reference",
+  "schema_version": 1
+}

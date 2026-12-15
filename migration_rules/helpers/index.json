@@ -1,0 +1,87 @@
+{
+ "common": {
+  "file": "common.h",
+  "deps": [],
+  "description": "Standard includes and error reporting"
+ },
+ "time_ms": {
+  "file": "time_ms.h",
+  "deps": [
+   "common"
+  ],
+  "description": "delay/millis/micros on CLOCK_MONOTONIC and nanosleep()"
+ },
+ "arduino_util": {
+  "file": "arduino_util.h",
+  "deps": [
+   "common"
+  ],
+  "description": "map/constrain/byte/PROGMEM/F()"
+ },
+ "hal_gpio": {
+  "file": "hal_gpio.h",
+  "deps": [
+   "common"
+  ],
+  "description": "pinMode/digitalWrite/digitalRead via pl_hal.h",
+  "needs_hal": true
+ },
+ "hal_adc": {
+  "file": "hal_adc.h",
+  "deps": [
+   "common"
+  ],
+  "description": "analogRead via pl_hal.h ADC",
+  "needs_hal": true
+ },
+ "hal_pwm": {
+  "file": "hal_pwm.h",
+  "deps": [
+   "common"
+  ],
+  "description": "analogWrite via pl_hal.h PWM",
+  "needs_hal": true
+ },
+ "hal_serial": {
+  "file": "hal_serial.h",
+  "deps": [
+   "common"
+  ],
+  "description": "Serial object over pl_hal.h UART (C++ only)",
+  "needs_hal": true,
+  "cpp_only": true
+ },
+ "freertos_core": {
+  "file": "freertos_core.h",
+  "deps": [
+   "common"
+  ],
+  "description": "FreeRTOS types + tick conversion (requires PL_TICK_RATE_HZ)",
+  "needs_tick_rate": true
+ },
+ "freertos_tasks": {
+  "file": "freertos_tasks.h",
+  "deps": [
+   "freertos_core",
+   "time_ms"
+  ],
+  "description": "xTaskCreate/vTaskDelay/vTaskDelayUntil on pthreads",
+  "needs_tick_rate": true
+ },
+ "freertos_queue": {
+  "file": "freertos_queue.h",
+  "deps": [
+   "freertos_core"
+  ],
+  "description": "xQueue* on mutex+cond",
+  "needs_tick_rate": true
+ },
+ "freertos_sem": {
+  "file": "freertos_sem.h",
+  "deps": [
+   "freertos_core"
+  ],
+  "description": "xSemaphore* on mutex+cond / pthread mutex",
+  "needs_tick_rate": true
+ }
+}

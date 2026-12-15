@@ -1,0 +1,12 @@
+{
+  "id": "qnx_msg_passing",
+  "name": "QNX native message passing",
+  "description": "Parent (server) and forked child (client) exchange messages with ChannelCreate/ConnectAttach/MsgSend/MsgReceive/MsgReply. QNX-only: it will not build with host gcc.",
+  "platform": "qnx",
+  "arch": "x86_64",
+  "language": "c",
+  "sources": [
+    "msg.c"
+  ],
+  "output": "msg"
+}

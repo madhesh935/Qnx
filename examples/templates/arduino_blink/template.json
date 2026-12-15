@@ -1,0 +1,13 @@
+{
+  "id": "arduino_blink",
+  "name": "Arduino blink + serial",
+  "description": "Classic sketch. Also a good input for Migration Studio (Arduino to QNX).",
+  "platform": "arduino",
+  "arch": "x86_64",
+  "language": "c++",
+  "sources": [
+    "__NAME__.ino"
+  ],
+  "output": "app",
+  "fqbn": "arduino:avr:uno"
+}
