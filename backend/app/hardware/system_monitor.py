@@ -126,7 +126,7 @@ def linux_info(target_id: int) -> dict[str, Any]:
 
 
 def qnx_sample(target_id: int) -> dict[str, Any]:
-    """QNX: parsed from `pidin info`, `pidin`, `df -k`, `uname`. Parsing follows documented output but is UNVERIFIED on real hardware here."""
+    """QNX: parsed from `pidin info`, `pidin`, `df -k`, `uname`. Checked against QNX 8.0 x86-64 under QEMU; other QNX versions/boards are unverified."""
     r = ssh.exec(target_id, "echo '##INFO'; pidin info 2>&1 | head -n 12; echo '##DF'; df -k 2>&1 | tail -n +2; echo '##PIDIN'; pidin 2>&1 | head -n 60; echo '##UNAME'; uname -a; echo '##END'", timeout=25)
     s = _sections(r["stdout"])
     info = " ".join(s.get("INFO", []))
@@ -149,7 +149,7 @@ def qnx_sample(target_id: int) -> dict[str, Any]:
     return {"ok": bool(info or procs), "platform": "qnx", "cpu_percent": None, "cpu_note": "QNX does not expose /proc; per-CPU utilisation needs 'hogs'/'top' parsing which is not implemented.",
             "mem_total": total_mb * 1048576 if total_mb else None, "mem_available": free_mb * 1048576 if free_mb is not None else None,
             "mem_used": (total_mb - free_mb) * 1048576 if total_mb and free_mb is not None else None, "mem_percent": round(100.0 * (total_mb - free_mb) / total_mb, 1) if total_mb and free_mb is not None else None,
-            "disks": disks, "processes": procs[:25], "raw_info": s.get("INFO", [])[:6], "uname": (s.get("UNAME") or [None])[0], "unverified": "parsing of QNX utilities not yet validated on a real target"}
+            "disks": disks, "processes": procs[:25], "raw_info": s.get("INFO", [])[:6], "uname": (s.get("UNAME") or [None])[0], "note": "Memory, filesystems and processes are parsed from pidin / df output; checked against a QNX 8.0 x86-64 target (QEMU). CPU utilisation, load and uptime are not reported."}
 
 
 def sample(target_id: int, platform: str = "linux") -> dict[str, Any]:

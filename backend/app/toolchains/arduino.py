@@ -9,6 +9,7 @@ from pathlib import Path
 from typing import Any
 
 from ..utils.proc import run_streaming
+from ..utils.which import find_exe
 from .base import Toolchain, now_iso
 
 
@@ -17,7 +18,7 @@ class ArduinoToolchain(Toolchain):
     name = "Arduino CLI"
 
     def detect(self) -> dict[str, Any]:
-        p = shutil.which("arduino-cli")
+        p = find_exe("arduino-cli")
         ver = None
         cores: list[str] = []
         if p:
@@ -48,7 +49,7 @@ class ArduinoToolchain(Toolchain):
         if not conf["ok"]:
             result.update(stage="configure", errors=conf["errors"])
             return result
-        cli = shutil.which("arduino-cli")
+        cli = find_exe("arduino-cli")
         if not cli:
             result.update(stage="detect", errors=["arduino-cli not found; install it (see Environment page)."])
             return result
@@ -66,7 +67,7 @@ class ArduinoToolchain(Toolchain):
         return {"exists": artifact.is_file(), "path": str(artifact), "arch_match": True}
 
     def deploy(self, project_dir: Path, port: str, fqbn: str, on_line=None, **k: Any) -> dict[str, Any]:
-        cli = shutil.which("arduino-cli")
+        cli = find_exe("arduino-cli")
         if not cli:
             return {"success": False, "errors": ["arduino-cli not found"]}
         pr = run_streaming([cli, "upload", "-p", port, "--fqbn", fqbn, str(project_dir)], on_line=on_line, timeout=300)

@@ -149,7 +149,7 @@ class QnxToolchain(Toolchain):
         res: dict[str, Any] = {
             "id": self.id, "name": self.name, "found": False, "sdp_root": None, "detected_via": None,
             "env_script": None, "qnx_host": os.environ.get("QNX_HOST"), "qnx_target": os.environ.get("QNX_TARGET"),
-            "qcc": None, "qpp": None, "version": None, "sdp_version_hint": None, "variants": [],
+            "qcc": None, "qpp": None, "version": None, "sdp_version": None, "sdp_version_hint": None, "variants": [],
             "arches": {}, "issues": [], "hints": [], "verified": False,
             "searched": [f"{s}: {p}" for s, p in self.candidate_roots()],
         }
@@ -158,6 +158,12 @@ class QnxToolchain(Toolchain):
         if found:
             src, root, script = found
             res.update(sdp_root=str(root), detected_via=src, env_script=str(script))
+            # The compiler's target triple names the real QNX release (e.g. .../gcc/x86_64-pc-nto-qnx8.0.0/12.2.0).
+            for tri in sorted(root.glob("host/*/*/usr/lib/gcc/*-nto-qnx*")):
+                mt = re.search(r"nto-qnx(\d+(?:\.\d+)+)", tri.name)
+                if mt:
+                    res["sdp_version"] = mt.group(1)
+                    break
             m = re.search(r"(\d+\.\d+)", root.name)
             if m:
                 res["sdp_version_hint"] = f"{m.group(1)} (from directory name '{root.name}'; heuristic)"

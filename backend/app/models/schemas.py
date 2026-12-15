@@ -75,6 +75,14 @@ class DeployReq(BaseModel):
     accept_host_key: bool = False
 
 
+class FlashReq(BaseModel):
+    build_id: int
+    port: str = Field(min_length=1, max_length=200)
+    baud: int = 9600          # used only to read the board's serial output after the upload
+    read_s: float = 8         # seconds of serial output to capture after flashing (0 = none)
+    confirm: bool = False     # explicit confirmation: flashing overwrites the board's firmware
+
+
 class ScanReq(BaseModel):
     project_id: int
     profile_id: str

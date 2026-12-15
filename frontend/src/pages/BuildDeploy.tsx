@@ -1,4 +1,4 @@
-import { Hammer, Play, Send, Square } from 'lucide-react'
+import { Cpu, Hammer, Send, Square, Zap } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { Badge, Banner, Btn, Card, Field, Kv, LoadState, Page, Prov, latestSteps } from '../components/ui'
 import { useAsync, usePoll } from '../hooks/useAsync'
@@ -21,9 +21,18 @@ export default function BuildDeploy() {
   const [hk, setHk] = useState(false)
   const [manual, setManual] = useState<string[] | null>(null)
   const [manOut, setManOut] = useState('')
+  const [port, setPort] = useState('')
+  const [baud, setBaud] = useState(9600)
+  const [readS, setReadS] = useState(8)
+  const [flashId, setFlashId] = useState<number | null>(null)
+  const ports = useAsync(() => api.get<any>('/devices/serial?probe=false'), [])
   useEffect(() => { if (lastEvent?.kind === 'build.done' || lastEvent?.kind === 'deploy.done') { builds.reload(); execs.reload() } }, [lastEvent?.seq])
   const detail = usePoll(sel, (id) => api.get<any>('/builds/' + id), (r) => r.status !== 'running', 800)
   const exec = usePoll(execId, (id) => api.get<any>('/executions/' + id), (r) => r.status !== 'running', 800)
+  const flash = usePoll(flashId, (id) => api.get<any>('/flash/' + id), (r) => r.status !== 'running', 700)
+  const selBuild = builds.data?.find((b) => b.id === sel)
+  const flashable = selBuild && ['arduino', 'esp32'].includes(selBuild.toolchain)
+  useEffect(() => { if (!port && ports.data?.ports?.length) setPort((ports.data.ports.find((p: any) => p.is_usb) ?? ports.data.ports[0]).port) }, [ports.data])
   const target = targets.find((t) => t.id === activeTargetId)
   const qnx = env?.toolchains?.qnx
 
@@ -35,6 +44,12 @@ export default function BuildDeploy() {
   const deploy = async (accept = false) => {
     if (!sel || !activeTargetId) return
     try { const e = await api.post('/deploy', { build_id: sel, target_id: activeTargetId, remote_dir: remoteDir || null, args: args.split(/\s+/).filter(Boolean), timeout_s: timeout, accept_host_key: accept }); setExecId(e.id) } catch (e) { notify('error', (e as Error).message) }
+  }
+  const doFlash = async () => {
+    if (!sel || !port) return
+    const brd = ports.data?.ports?.find((p: any) => p.port === port)
+    if (!confirm(`Flash build #${sel} to ${port}${brd?.description ? ' (' + brd.description + ')' : ''}?\n\nThis OVERWRITES the program currently on the board.`)) return
+    try { const f = await api.post('/flash', { build_id: sel, port, baud, read_s: readS, confirm: true }); setFlashId(f.id); notify('info', `Flashing build #${sel} to ${port}…`) } catch (e) { notify('error', (e as Error).message) }
   }
   const showManual = async () => { if (sel) setManual((await api.get<any>(`/deploy/manual?build_id=${sel}${activeTargetId ? '&target_id=' + activeTargetId : ''}`)).instructions) }
   const saveManual = async () => { await api.post('/executions/manual', { stdout: manOut, project_id: activeProjectId, build_id: sel, target: target?.name }); notify('info', 'Recorded as manually supplied, unverified evidence'); setManOut(''); execs.reload() }
@@ -54,10 +69,24 @@ export default function BuildDeploy() {
               <Field label="Configuration"><select className="inp" value={cfg} onChange={(e) => setCfg(e.target.value)}><option value="">From manifest ({project?.manifest?.build_config})</option><option value="debug">Debug (-g -O0)</option><option value="release">Release (-O2)</option></select></Field>
             </div>
           </Card>
+          {flashable ? (
+          <Card title="Flash to USB board" actions={<Btn onClick={ports.reload}>Rescan</Btn>}>
+            <div className="space-y-3 text-xs">
+              <Banner kind="warn">Flashing <b>overwrites the program on the board</b>. You will be asked to confirm.</Banner>
+              <Field label="Build to flash"><select className="inp" value={sel ?? ''} onChange={(e) => setSel(+e.target.value)}><option value="">— select a build —</option>{builds.data?.filter((b) => b.status === 'success').map((b) => <option key={b.id} value={b.id}>#{b.id} {b.toolchain} {b.artifact_path?.split(/[\\/]/).pop()}</option>)}</select></Field>
+              <Field label="Serial port of the board" hint="Detected by the system. Close the Serial Monitor first if it holds the port."><select className="inp" value={port} onChange={(e) => setPort(e.target.value)}>{!ports.data?.ports?.length && <option value="">(no serial ports found — connect the board and Rescan)</option>}{ports.data?.ports?.map((p: any) => <option key={p.port} value={p.port}>{p.port}{p.description ? ` — ${p.description}` : ''}{p.confirmed_board ? ` [${p.confirmed_board}]` : ''}</option>)}</select></Field>
+              <div className="grid grid-cols-2 gap-2">
+                <Field label="Serial baud (to read output)"><input className="inp mono" type="number" value={baud} onChange={(e) => setBaud(+e.target.value)} /></Field>
+                <Field label="Read serial for (s)" hint="0 = skip"><input className="inp mono" type="number" value={readS} onChange={(e) => setReadS(+e.target.value)} /></Field>
+              </div>
+              <Btn primary disabled={!sel || !port || flash?.status === 'running'} onClick={doFlash}><Zap size={12} />{flash?.status === 'running' ? 'Flashing…' : 'Flash & read serial'}</Btn>
+            </div>
+          </Card>
+          ) : (
           <Card title="Deploy to target">
             <div className="space-y-3 text-xs">
               <Field label="Target"><select className="inp" value={activeTargetId ?? ''} onChange={(e) => setActiveTarget(+e.target.value)}>{targets.length === 0 && <option>(register a target first)</option>}{targets.map((t) => <option key={t.id} value={t.id}>{t.name} — {t.host}:{t.port}</option>)}</select></Field>
-              <Field label="Build to deploy"><select className="inp" value={sel ?? ''} onChange={(e) => setSel(+e.target.value)}><option value="">— select a build —</option>{builds.data?.filter((b) => b.status === 'success').map((b) => <option key={b.id} value={b.id}>#{b.id} {b.toolchain}/{b.arch} {b.artifact_path?.split('/').pop()}</option>)}</select></Field>
+              <Field label="Build to deploy"><select className="inp" value={sel ?? ''} onChange={(e) => setSel(+e.target.value)}><option value="">— select a build —</option>{builds.data?.filter((b) => b.status === 'success').map((b) => <option key={b.id} value={b.id}>#{b.id} {b.toolchain}/{b.arch} {b.artifact_path?.split(/[\\/]/).pop()}</option>)}</select></Field>
               <Field label="Remote directory" hint="Must be writable on the target"><input className="inp mono" value={remoteDir} onChange={(e) => setRemoteDir(e.target.value)} placeholder={target?.remote_dir ?? '/tmp/pocketlink'} /></Field>
               <Field label="Arguments"><input className="inp mono" value={args} onChange={(e) => setArgs(e.target.value)} /></Field>
               <Field label="Timeout (s)"><input className="inp mono" type="number" value={timeout} onChange={(e) => setTimeoutS(+e.target.value)} /></Field>
@@ -65,6 +94,7 @@ export default function BuildDeploy() {
               {!target?.last_test?.authenticated && target && <div className="text-warn">Target not yet verified — run “Test connection” in Device Manager first.</div>}
             </div>
           </Card>
+          )}
         </div>
         <div className="space-y-4 min-w-0">
           <Card title={d ? `Build #${d.id}` : 'Build result'} actions={d && <Badge status={d.status} />}>
@@ -81,6 +111,17 @@ export default function BuildDeploy() {
               </div>}
             </LoadState>
           </Card>
+          {flash && <Card title={`Flash #${flash.id}`} actions={<><Prov p={flash.provenance} /><Badge status={flash.status} /></>}>
+            <div className="space-y-2 text-xs">
+              <Kv k="Board port" v={`${flash.data.port} (${flash.data.fqbn ?? flash.data.toolchain})`} />
+              <ol className="space-y-0.5">{latestSteps(flash.data.steps).map((s: any, i: number) => <li key={i} className="flex gap-2"><Badge status={s.status === 'ok' ? 'success' : s.status === 'running' ? 'running' : 'failed'} label={s.status} /><span>{s.name}</span><span className="text-mute mono truncate">{s.detail}</span></li>)}</ol>
+              {flash.data.error && <Banner kind="error">{flash.data.error}</Banner>}
+              {flash.data.output?.length > 0 && <><div className="text-mute">uploader output</div><pre className="mono text-[11.5px] bg-ink-950 p-2 rounded max-h-32 overflow-auto whitespace-pre-wrap">{flash.data.output.join('\n')}</pre></>}
+              {flash.status !== 'running' && flash.data.read_s > 0 && flash.status === 'success' && <>
+                <div className="text-mute">output received from the board over serial ({flash.data.baud} baud) — device-generated</div>
+                <pre className="mono text-[12px] bg-ink-950 p-2 rounded max-h-56 overflow-auto whitespace-pre-wrap">{flash.data.serial?.length ? flash.data.serial.map((l: any) => `[${l.t.toFixed(1).padStart(5)}s] ${l.text}`).join('\n') : '(nothing received)'}</pre></>}
+            </div>
+          </Card>}
           {(exec?.data || manual) && <Card title={exec?.data ? `Execution #${exec.id}` : 'Manual deployment'} actions={exec?.data && <><Prov p={exec.provenance} /><Badge status={exec.status} /></>}>
             {exec?.data && <div className="space-y-2 text-xs">
               <ol className="space-y-0.5">{latestSteps(exec.data.steps).map((s: any, i: number) => <li key={i} className="flex gap-2"><Badge status={s.status === 'ok' ? 'success' : s.status === 'running' ? 'running' : 'failed'} label={s.status} /><span>{s.name}</span><span className="text-mute mono truncate">{s.detail}</span></li>)}</ol>

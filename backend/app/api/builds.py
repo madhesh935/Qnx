@@ -5,8 +5,8 @@ from pathlib import Path
 from fastapi import APIRouter, HTTPException
 
 from ..database import db
-from ..models.schemas import BuildReq, DeployReq
-from ..services import builds, deploy, targets
+from ..models.schemas import BuildReq, DeployReq, FlashReq
+from ..services import builds, deploy, flash, targets
 from ..services import workspace as ws
 from ..toolchains import REGISTRY
 from ..toolchains.qnx import QnxToolchain
@@ -89,3 +89,25 @@ def manual(build_id: int, target_id: int | None = None):
     t = targets.get(target_id) if target_id else None
     art = Path(b["data"].get("artifact_path") or "app").name
     return {"instructions": QnxToolchain().manual_deploy_instructions(art, t.host if t else None, t.username if t else None, (t.remote_dir if t else "/tmp/pocketlink"))}
+
+
+@router.post("/flash", status_code=202)
+def flash_board(req: FlashReq):
+    """Flash an Arduino/ESP-IDF build to a USB-serial board, then capture the board's own serial output."""
+    try:
+        return flash.start(req.build_id, req.port, req.baud, req.read_s, req.confirm)
+    except flash.FlashError as e:
+        raise HTTPException(e.status, e.msg)
+
+
+@router.get("/flash/{fid}")
+def get_flash(fid: int):
+    r = db.get_record(fid, "flash")
+    if not r:
+        raise HTTPException(404, "flash record not found")
+    return r
+
+
+@router.get("/flashes")
+def list_flashes(project_id: int | None = None):
+    return db.list_records("flash", project_id, 50)

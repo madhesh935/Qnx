@@ -32,6 +32,7 @@ export function Badge({ status, label }: { status: string; label?: string }) {
 }
 
 const PROV: Record<string, { text: string; cls: string; tip: string }> = {
+  'usb-device': { text: 'USB board', cls: 'text-ok border-emerald-800 bg-emerald-950/40', tip: 'Flashed to and read from a real USB-serial board' },
   'qnx-device': { text: 'QNX device', cls: 'text-ok border-emerald-800 bg-emerald-950/40', tip: 'Measured/executed on a target that identified itself as QNX' },
   'host-linux': { text: 'HOST (not QNX)', cls: 'text-warn border-amber-800 bg-amber-950/40', tip: 'Produced on the machine running PocketLink. A pipeline test only.' },
   'remote-non-qnx': { text: 'remote, NOT QNX', cls: 'text-warn border-amber-800 bg-amber-950/40', tip: 'Ran on a remote host that did not identify as QNX' },

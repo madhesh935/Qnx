@@ -72,9 +72,9 @@ function Topbar() {
         <span className="text-mute">{!t ? 'no target' : connected ? (isQnx ? 'QNX target connected' : 'connected — NOT QNX') : lt ? 'not connected' : 'untested'}</span>
       </div>
       <div className="flex-1" />
-      <div className="flex items-center gap-1.5 text-[11px]" title={qnx?.version ?? 'QNX SDP not detected'}>
-        <span className={cx('w-2 h-2 rounded-full', qnx?.found ? 'bg-ok' : 'bg-bad')} />
-        <span className="text-mute">{qnx?.found ? `QNX SDP ${qnx.version?.split(' ').slice(-1)[0] ?? ''}` : 'QNX SDP not found'}</span>
+      <div className="flex items-center gap-1.5 text-[11px]" title={qnx?.found ? `${qnx.sdp_root}  ·  qcc: ${(qnx.version ?? '').replace(/\s+/g, ' ')}` : 'QNX SDP not detected'}>
+        <span className={cx('w-2 h-2 rounded-full', !env ? 'bg-ink-500' : qnx?.found ? 'bg-ok' : 'bg-bad')} />
+        <span className="text-mute">{qnx?.found ? `QNX SDP ${qnx.sdp_version ?? qnx.sdp_version_hint?.split(' ')[0] ?? ''}` : env ? 'QNX SDP not found' : 'checking…'}</span>
       </div>
       <div className="flex items-center gap-1.5 text-[11px]"><span className={cx('w-2 h-2 rounded-full', backendOk ? 'bg-ok' : backendOk === false ? 'bg-bad' : 'bg-ink-500')} /><span className="text-mute">backend</span></div>
       <button className="relative text-mute hover:text-white" onClick={() => setOpen(!open)} title="Notifications">

@@ -10,13 +10,24 @@ from typing import Any
 
 from ..utils import events
 from ..utils.proc import kill_tree
+from ..utils.which import find_exe
 
 _state: dict[str, Any] = {"proc": None, "cmd": None, "lines": [], "started": None, "arch": None, "ssh_port": None}
 _lock = threading.Lock()
 
 
 def qemu_binary(arch: str) -> str | None:
-    return shutil.which({"x86_64": "qemu-system-x86_64", "aarch64le": "qemu-system-aarch64"}[arch])
+    return find_exe({"x86_64": "qemu-system-x86_64", "aarch64le": "qemu-system-aarch64"}[arch])
+
+
+def _mkqnximage() -> str | None:
+    try:
+        from ..toolchains.qnx import QnxToolchain
+        found = QnxToolchain().find_root()
+        extra = [str(found[1] / "host" / "common" / "bin")] if found else []
+    except Exception:  # noqa: BLE001
+        extra = []
+    return find_exe("mkqnximage.bat" if os.name == "nt" else "mkqnximage", extra)
 
 
 def status() -> dict[str, Any]:
@@ -25,7 +36,7 @@ def status() -> dict[str, Any]:
     return {"running": running, "pid": p.pid if running else None, "command": _state["cmd"], "arch": _state["arch"], "ssh_host_port": _state["ssh_port"],
             "started_at": _state["started"], "exit_code": (p.poll() if p and not running else None), "console": _state["lines"][-300:],
             "qemu": {"x86_64": qemu_binary("x86_64"), "aarch64le": qemu_binary("aarch64le")},
-            "mkqnximage": shutil.which("mkqnximage"),
+            "mkqnximage": _mkqnximage(),
             "instructions": [
                 "1. Install QNX SDP 8.0 and source qnxsdp-env.sh / qnxsdp-env.bat.",
                 "2. Create an image with the SDK tool, e.g.: mkqnximage --type=qemu --arch=x86_64 --sshd=yes --ssh-ident=<your public key> --build (see QNX docs for the exact options of your SDP).",

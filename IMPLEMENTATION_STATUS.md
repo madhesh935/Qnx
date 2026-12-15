@@ -151,3 +151,10 @@ See `scripts/run-tests.sh`. Backend: `backend/tests/` (engines, toolchain+SSH, A
 * Not QNX: the Uno has no OS. The QNX x86 VM has no GPIO, so real LED control on QNX would need a QNX image and GPIO driver on real hardware (e.g. Raspberry Pi 5) — still unverified.
 * Flashing replaced whatever program was on the board; no backup was taken.
 * Not verified: Build/Upload through the UI buttons for this project (driven from the backend script); ESP32 / ESP-IDF flow.
+
+## Update 2026-12-15 (UI fixes + flash to USB board)
+* **Flash to USB board** (Build & Deploy): new `POST /api/flash` + `flash.py` service. Uploads a successful Arduino / ESP-IDF build to a serial port, then reads the board's own serial output (provenance `usb-device`). Requires explicit confirmation (flashing overwrites firmware); refuses QNX builds, failed builds, unknown ports and bad baud rates (3 automated tests, no hardware needed); retries up to 3× if the port is briefly busy. **Verified against a real Arduino Uno** through the backend API; the new UI card itself has only been rendered/type-checked, not clicked through with a flash.
+* **Tool detection:** QEMU, `mkqnximage` (inside the SDP) and `arduino-cli` are now found in their standard install folders when not on PATH (`utils/which.py`). Removes the false "QEMU not found" banner. Virtual Lab uses the same lookup.
+* **Hardware Monitor** no longer crashes on a QNX target (the info endpoint returns no Linux fields); QNX memory/filesystem/process parsing was checked against the real QNX 8.0 VM. CPU utilisation, load and uptime are still not reported for QNX.
+* **SDP version** is read from the compiler's target folder (`…-nto-qnx8.0.0`) instead of showing the GCC version; the top bar shows "checking…" until detection finishes.
+* **Overview** redesigned as a simple dashboard (status tiles, "needs attention" only when something is wrong, quick actions, merged recent activity, collapsed environment details). Checked in a browser against the real backend; not exercised inside the Electron window.

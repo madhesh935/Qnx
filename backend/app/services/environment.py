@@ -10,6 +10,7 @@ from typing import Any
 
 from ..config import APP_VERSION, DATA_DIR
 from ..toolchains import REGISTRY
+from ..utils.which import find_exe
 
 
 def _run_version(cmd: list[str], timeout: float = 10) -> str | None:
@@ -21,11 +22,20 @@ def _run_version(cmd: list[str], timeout: float = 10) -> str | None:
         return None
 
 
-def _tool(id_: str, name: str, exe: str, ver_cmd: list[str] | None, needed_for: str, install: str, required: bool = False) -> dict[str, Any]:
-    path = shutil.which(exe)
+def _tool(id_: str, name: str, exe: str, ver_cmd: list[str] | None, needed_for: str, install: str, required: bool = False,
+          extra_dirs: list[str] | None = None) -> dict[str, Any]:
+    path = find_exe(exe, extra_dirs)
     return {"id": id_, "name": name, "found": bool(path), "path": path,
-            "version": _run_version([path, *(ver_cmd or ["--version"])]) if path else None,
+            "version": (None if exe.startswith("mkqnximage") else _run_version([path, *(ver_cmd or ["--version"])])) if path else None,  # needs the SDP environment
             "needed_for": needed_for, "required": required, "install_hint": None if path else install}
+
+
+def _sdp_tool_dirs() -> list[str]:
+    try:
+        found = REGISTRY["qnx"].find_root()
+        return [str(found[1] / "host" / "common" / "bin")] if found else []
+    except Exception:  # noqa: BLE001
+        return []
 
 
 def diagnostics() -> dict[str, Any]:
@@ -39,7 +49,8 @@ def diagnostics() -> dict[str, Any]:
         _tool("ssh", "OpenSSH client", "ssh", ["-V"], "Optional (PocketLink uses Paramiko internally)", "apt install openssh-client"),
         _tool("qemu_x86_64", "QEMU x86-64", "qemu-system-x86_64", ["--version"], "Virtual Lab (QNX x86-64 target)", "Linux: apt install qemu-system-x86; Windows: https://www.qemu.org/download/"),
         _tool("qemu_aarch64", "QEMU AArch64", "qemu-system-aarch64", ["--version"], "Virtual Lab (QNX ARM64 target)", "apt install qemu-system-arm"),
-        _tool("mkqnximage", "mkqnximage (QNX)", "mkqnximage", ["--help"], "Creating QNX QEMU images", "Provided by the QNX SDP (source qnxsdp-env first)"),
+        _tool("mkqnximage", "mkqnximage (QNX)", "mkqnximage.bat" if os.name == "nt" else "mkqnximage", None, "Creating QNX QEMU images", "Provided by the QNX SDP (source qnxsdp-env first)",
+              extra_dirs=_sdp_tool_dirs()),
         _tool("arduino_cli", "Arduino CLI", "arduino-cli", ["version"], "Arduino builds/uploads", "https://arduino.github.io/arduino-cli/latest/installation/"),
         _tool("esptool", "esptool", "esptool.py", ["version"], "ESP32 flashing (optional)", "pip install esptool"),
     ]
