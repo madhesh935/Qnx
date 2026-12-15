@@ -124,7 +124,16 @@ def deploy_and_run(target_id: int, artifact: Path, args: list[str], remote_dir: 
         except IOError:
             tg.exec_cmd(c, f"mkdir -p {shlex.quote(rdir)}")
         remote_path = posixpath.join(rdir, artifact.name)
-        sftp.put(str(artifact), remote_path)
+        # Upload under a temporary name and rename over the target: overwriting a program that is still running
+        # fails on QNX ("OSError: Failure"), but a rename replaces it atomically and leaves the old process alone.
+        tmp_path = remote_path + ".pl-new"
+        sftp.put(str(artifact), tmp_path)
+        sftp.chmod(tmp_path, 0o755)
+        try:
+            sftp.posix_rename(tmp_path, remote_path)
+        except IOError:
+            sftp.remove(tmp_path)
+            raise
         steps.add("transfer binary (SFTP)", "ok", f"{artifact.name} -> {remote_path}")
         sftp.chmod(remote_path, 0o755)
         steps.add("set executable permission", "ok", "chmod 755")
