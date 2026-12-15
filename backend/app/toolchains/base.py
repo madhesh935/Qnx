@@ -37,12 +37,13 @@ def elf_info(p: Path) -> dict[str, Any]:
 
 
 def looks_like_qnx_binary(p: Path) -> bool:
-    """Heuristic: QNX ELF binaries carry a 'QNX_info' note section. Not a cryptographic proof."""
+    """Heuristic: QNX executables request the QNX dynamic loader (ldqnx-*.so) as their ELF interpreter.
+    Verified against real qcc 8.0 output (x86_64 and aarch64le). Not a cryptographic proof."""
     try:
         data = p.read_bytes()
     except OSError:
         return False
-    return b"QNX_info" in data or b".QNX_info" in data
+    return b"/usr/lib/ldqnx" in data or b"QNX_info" in data
 
 
 class Toolchain(abc.ABC):

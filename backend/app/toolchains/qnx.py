@@ -31,7 +31,8 @@ IS_WIN = os.name == "nt"
 
 
 def _is_sdp_root(p: Path) -> Path | None:
-    for n in ("qnxsdp-env.sh", "qnxsdp-env.bat"):
+    # The SDP ships both scripts on Windows; use the one the host shell can actually run.
+    for n in (("qnxsdp-env.bat", "qnxsdp-env.sh") if IS_WIN else ("qnxsdp-env.sh", "qnxsdp-env.bat")):
         if (p / n).is_file():
             return p / n
     return None
@@ -122,11 +123,15 @@ class QnxToolchain(Toolchain):
             return dict(os.environ)
         if "QNX_HOST" not in env:
             return dict(os.environ)
+        # Windows names the variable "Path"; normalise so env.get("PATH") works on every platform.
+        for k in [k for k in env if k.lower() == "path" and k != "PATH"]:
+            env["PATH"] = env.pop(k)
         self._env_cache = (key, env)
         return dict(env)
 
     def _tool(self, name: str, env: dict[str, str]) -> str | None:
-        return shutil.which(name, path=env.get("PATH"))
+        path = env.get("PATH") or next((v for k, v in env.items() if k.lower() == "path"), None)
+        return shutil.which(name, path=path)
 
     def variants(self, env: dict[str, str] | None = None) -> list[str]:
         env = env or self.init_env()
@@ -272,7 +277,7 @@ class QnxToolchain(Toolchain):
             result["artifact_sha256"] = sha256_file(artifact)
             result["artifact_size"] = artifact.stat().st_size
             if not ver_res.get("qnx_note_present"):
-                result["warnings"] = ["Artifact has the right ELF architecture but no 'QNX_info' section was found; "
+                result["warnings"] = ["Artifact has the right ELF architecture but no QNX dynamic-loader reference was found; "
                                       "it may not be a QNX binary (heuristic check)."]
         return result
 
@@ -283,7 +288,7 @@ class QnxToolchain(Toolchain):
         info = elf_info(artifact)
         r["elf"] = info
         r["qnx_note_present"] = looks_like_qnx_binary(artifact)
-        r["qnx_note_present_basis"] = "heuristic: 'QNX_info' ELF section string"
+        r["qnx_note_present_basis"] = "heuristic: ELF interpreter is the QNX loader (ldqnx)"
         if arch:
             r["arch_match"] = bool(info.get("is_elf") and info["machine"] == ARCHES[arch]["elf_machine"])
         else:

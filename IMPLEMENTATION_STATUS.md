@@ -110,3 +110,25 @@ Bugs found by the tests/e2e and fixed in this phase: gadget-without-interface gu
 
 ## Test log
 See `scripts/run-tests.sh`. Backend: `backend/tests/` (engines, toolchain+SSH, API). Last full run: 37 passed + frontend typecheck OK.
+
+## Update 2026-12-15 — first real QNX SDP 8.0 verification (Windows 11 host)
+* QNX SDP 8.0 installed with QNX Software Center 2.0.4 at `C:\Users\madhe\qnx800`. `qcc` is GCC 12.2.0 with variants `gcc_ntox86_64`, `gcc_ntoaarch64le` (and `_cxx`/`_gpp`).
+* **Verified:** `QnxToolchain` detection plus real `qcc` builds of `qnx/hello_qnx.c` for **x86_64 and aarch64le** (exit 0; ELF machine 62 and 183; both request the QNX loader `/usr/lib/ldqnx-64.so.2`).
+* Windows-only adapter bugs found by this run and fixed: the SDP ships both `qnxsdp-env.sh` and `.bat` (the `.sh` was chosen first); Windows names the variable `Path`, not `PATH`; the QNX-binary heuristic now checks for the `ldqnx` loader (the old `QNX_info` check never matched real output).
+* **Still NOT verified:** execution on any QNX target (no QEMU image / board yet), SSH deploy to QNX, native-IPC `ipc_benchmark` and `system_probe` compilation/run, real QNX latency numbers.
+* Backend tests on Windows: the Linux-only suites (`pty`, `sshd`, bash qcc double) cannot run here; 9 tests fail in the remaining suites and have not been individually diagnosed (one assumes no SDP exists, which is no longer true on this machine).
+
+## Update 2026-12-15 (later) — first run on a genuine QNX 8.0 target (QEMU)
+* Image built with `mkqnximage --type=qemu --arch=x86_64 --ssh-ident=<key>` in `D:\qnx\vm-x86_64` (not in the repo); booted with `start-vm.ps1` using QEMU 11.1.0 for Windows, user-mode networking, host 127.0.0.1:2222 → guest :22. **WHPX acceleration produced a silent, non-booting guest here; TCG (software emulation) boots in ~40 s** — timing from this VM reflects emulation, not hardware.
+* **Verified on the real QNX target:** SSH key login + host-key pinning; `uname -a` = `QNX noname 8.0.0 … x86pc x86_64`; `pidin info` (CPU:X86_64, 2 CPUs); `x86pc` → `x86_64` mapping; deploy of a qcc-built ELF over SFTP, chmod, execute and stdout/stderr/exit capture, recorded as provenance `qnx-device`. The migrated Arduino sketch ran on QNX (observed in `NANOSLEEP` via `pidin`); its HAL calls correctly reported "operation not supported" (no GPIO exists on QNX x86 QEMU).
+* Bug found by the real run and fixed: `pl_report_failure()` used `strerror()` on PL_ERR_* codes, which are not QNX errno values (printed "Mutex-protected state not recoverable"); now named explicitly.
+* **Still NOT verified:** `latency_analyzer` / `ipc_benchmark` / `system_probe` on QNX (not yet compiled or run), aarch64le target, Raspberry Pi 5 hardware, Virtual Lab page launching this VM (QEMU is not on the app's PATH; the VM was started by `start-vm.ps1`).
+
+## Update 2026-12-15 (benchmarks) — real QNX 8.0 measurements (QEMU/TCG, `qnx-device` provenance)
+* **Now verified on QNX:** `latency_analyzer.c`, `ipc_benchmark.c` (native `MsgSend/MsgReceive/MsgReply`, mechanism `qnx_native_msg`), `system_probe.c` (`SYSPAGE_ENTRY` fields) and `hello_qnx.c` all compile with `qcc -Vgcc_ntox86_64` and run on the VM; results are fetched over SFTP and analysed by PocketLink.
+* Latency, run 31 (period = deadline = 2 ms, 2000 iterations, 200 µs workload, SCHED_FIFO prio 50 — effective policy confirmed): mean 1395.8 µs, min 4.6, max 3730.5, P95 2677.9, P99 3118.6, σ 801.2; 656/2000 deadline misses (32.8 %).
+* Latency, run 33 (period = deadline = 10 ms, 500 iterations): mean 2067.4 µs, min 1045.7, max 30653.5, P95 2947.3, P99 5149.2; 4/500 misses (0.8 %).
+* IPC, run 36 (64-byte messages, 5000 round trips): RTT mean 150.5 µs, min 73.2, P50 127.5, P95 284.7, P99 444.7, max 1177.6; ~6.6 k msg/s.
+* `system_probe` on the target: `nto_version=800`, 2 CPUs, `timer_period_ns=1000000` (**1 ms system tick**), `clock_monotonic_res_ns=1000000`, FIFO/RR priorities 1..253.
+* **Caveat — not hardware numbers:** the guest runs under QEMU **software emulation (TCG)** on a Windows host; these figures reflect emulation and the 1 ms tick as well as QNX scheduling, and say nothing about real hardware. Why the latency floor sits near 1 ms (the tick) is consistent with the data but a tick-size experiment has not been run.
+* Still NOT verified: aarch64le, Raspberry Pi 5 hardware, QEMU with hardware acceleration, Virtual Lab page launching the VM.
