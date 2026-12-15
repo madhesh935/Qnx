@@ -107,6 +107,7 @@ def _run(jid: int, target_id: int, command: str, cwd: str, sudo_password: str | 
             j["lines"].append(text)
             events.publish("exec.line", job=jid, line=text)
         code = chan.recv_exit_status() if chan.exit_status_ready() else None
+        j["exit_code"] = code   # publish the exit code BEFORE the terminal status so pollers never see status without it
         j["status"] = "stopped" if j.get("stopping") else ("success" if code == 0 else "failed")
     except Exception as e:  # noqa: BLE001
         j["lines"].append(f"[pocketlink] {type(e).__name__}: {e}")

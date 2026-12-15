@@ -176,9 +176,7 @@ def _deploy_job(rid: int, b: dict, target_id: int, remote_dir: str | None, args:
     prov = "qnx-device" if res.get("remote", {}).get("is_qnx") else ("remote-non-qnx" if res.get("remote") else "none")
     data = {**db.get_record(rid)["data"], **res, "steps": steps.items, "provenance": prov}
     status = "success" if res.get("success") else "failed"
-    db.update_record(rid, data=data, status=status)
-    with db.session() as s:
-        s.get(db.Record, rid).provenance = prov
+    db.update_record(rid, data=data, status=status, provenance=prov)
     ensure_dirs()
     (EVIDENCE_DIR / f"execution-{rid}.json").write_text(json.dumps(db.get_record(rid), indent=2))
     events.publish("deploy.done", id=rid, status=status, provenance=prov)

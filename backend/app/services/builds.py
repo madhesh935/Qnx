@@ -62,10 +62,7 @@ def _run(bid: int, p: db.Project, tc_id: str, manifest: dict, arch: str | None, 
         res["manifest_path"] = str(mp)
         res["manifest"] = mf
     status = "cancelled" if res.get("cancelled") else ("success" if res.get("success") else "failed")
-    db.update_record(bid, data=res, status=status)
-    with db.session() as s:
-        r = s.get(db.Record, bid)
-        r.provenance = res.get("provenance", "")
+    db.update_record(bid, data=res, status=status, provenance=res.get("provenance", ""))
     _cancel.pop(bid, None)
     events.publish("build.done", build_id=bid, status=status, project=p.name, duration_s=res.get("duration_s"),
                    errors=res.get("errors") if isinstance(res.get("errors"), list) else [], diagnostics=res.get("diagnostics", [])[:200])

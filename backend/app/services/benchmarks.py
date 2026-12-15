@@ -48,9 +48,7 @@ def start(kind: str, mode: str, target_id: int | None, params: dict, arch: str |
 
 
 def _finish(rid: int, kind: str, data: dict, status: str, prov: str) -> None:
-    db.update_record(rid, data=data, status=status)
-    with db.session() as s:
-        s.get(db.Record, rid).provenance = prov
+    db.update_record(rid, data=data, status=status, provenance=prov)
     events.publish("bench.done", id=rid, bench=kind, status=status, provenance=prov)
 
 

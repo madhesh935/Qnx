@@ -147,13 +147,16 @@ def add_record(kind: str, data: dict, project_id: int | None = None, status: str
         return record_dict(r)
 
 
-def update_record(rid: int, data: dict | None = None, status: str | None = None) -> dict | None:
+def update_record(rid: int, data: dict | None = None, status: str | None = None, provenance: str | None = None) -> dict | None:
+    """Single transaction: data, status and provenance become visible together (pollers must never see a terminal status without them)."""
     with session() as s:
         r = s.get(Record, rid)
         if not r:
             return None
         if data is not None:
             r.data = data
+        if provenance is not None:
+            r.provenance = provenance
         if status is not None:
             r.status = status
         s.flush()

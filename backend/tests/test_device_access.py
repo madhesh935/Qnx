@@ -465,7 +465,7 @@ def test_remote_compile_and_run_project(client, dev):
     r = client.post("/api/exec/run", json={"project_id": p["id"], "target_id": dev["id"], "remote_dir": rd, "action": "compile_run"})
     assert r.status_code == 202, r.text
     j, lines = _wait_job(client, r.json()["id"])
-    assert j["status"] == "success" and j["exit_code"] == 0 and any("Hello from PocketLink" in l for l in lines) and any("NOT compiled for QNX" in l for l in lines)
+    assert j["status"] == "success" and j["exit_code"] == 0 and any("Hello from PocketLink" in l for l in lines) and any("NOT compiled for QNX" in l for l in lines), (j, lines)
     rec = client.get("/api/exec/history").json()[0]
     assert rec["data"]["exit_code"] == 0 and Path(f"{__import__('app.config', fromlist=['x']).DATA_DIR}/sessions/exec-{rec['id']}.log").exists()
     # failing build is reported faithfully
