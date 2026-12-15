@@ -13,3 +13,4 @@ build/
 *.log
 .env
 qnx/build/
+*.bundle
