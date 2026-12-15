@@ -1,0 +1,23 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root { color-scheme: dark; }
+html, body, #root { height: 100%; }
+body { font-family: Inter, system-ui, 'Segoe UI', Roboto, sans-serif; font-size: 13px; overflow: hidden; }
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-thumb { background: #243553; border-radius: 6px; border: 2px solid #0b1220; }
+::-webkit-scrollbar-track { background: transparent; }
+@layer components {
+  .card { @apply bg-ink-800 border border-ink-600 rounded-md; }
+  .card-h { @apply px-3 py-2 border-b border-ink-600 text-[11px] uppercase tracking-wider text-mute font-medium flex items-center gap-2; }
+  .btn { @apply inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded border border-ink-500 bg-ink-700 hover:bg-ink-600 text-slate-200 text-xs disabled:opacity-40 disabled:cursor-not-allowed transition-colors; }
+  .btn-primary { @apply border-accent-dim bg-accent-dim/30 hover:bg-accent-dim/60 text-accent; }
+  .btn-danger { @apply border-red-900 text-bad hover:bg-red-950; }
+  .inp { @apply bg-ink-900 border border-ink-500 rounded px-2 py-1.5 text-xs text-slate-200 focus:outline-none focus:border-accent-dim w-full; }
+  .lbl { @apply block text-[11px] text-mute mb-1; }
+  .th { @apply text-left text-[11px] uppercase tracking-wide text-mute font-medium px-2 py-1.5 border-b border-ink-600 whitespace-nowrap; }
+  .td { @apply px-2 py-1.5 border-b border-ink-700 align-top; }
+}
+.mono { font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+@keyframes slide { 0% { transform: translateX(-100%) } 100% { transform: translateX(300%) } }
