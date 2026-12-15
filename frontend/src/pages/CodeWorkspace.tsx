@@ -1,9 +1,10 @@
 import Editor, { type OnMount } from '@monaco-editor/react'
-import { ChevronDown, ChevronRight, File as FileIcon, FilePlus, Folder, FolderPlus, Hammer, Pencil, Plus, Save, Settings2, Trash2, X } from 'lucide-react'
+import { MonitorSmartphone, ChevronDown, ChevronRight, File as FileIcon, FilePlus, Folder, FolderPlus, Hammer, Pencil, Plus, Save, Settings2, Trash2, X } from 'lucide-react'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import '../components/monacoSetup'
 import { languageFor, monaco } from '../components/monacoSetup'
 import { PromptModal } from '../components/PromptModal'
+import { RemoteRunPanel } from '../components/RemoteRunPanel'
 import { Banner, Btn, Field, Modal, Spinner, cx } from '../components/ui'
 import { api } from '../services/api'
 import { useApp } from '../stores/app'
@@ -35,6 +36,7 @@ export default function CodeWorkspace() {
   const [prompt, setPrompt] = useState<null | { kind: 'file' | 'dir' | 'rename'; title: string; initial?: string }>(null)
   const [showNew, setShowNew] = useState(false)
   const [showManifest, setShowManifest] = useState(false)
+  const [showRun, setShowRun] = useState(false)
   const editorRef = useRef<Parameters<OnMount>[0] | null>(null)
   const tabsRef = useRef<Tab[]>([]); tabsRef.current = tabs
   const activeRef = useRef<string | null>(null); activeRef.current = active
@@ -144,6 +146,7 @@ export default function CodeWorkspace() {
           <div className="flex gap-1 px-2 pb-1">
             <Btn onClick={() => save()} disabled={!cur || cur.content === cur.saved}><Save size={12} />Save</Btn>
             <Btn onClick={() => setShowManifest(true)}><Settings2 size={12} />Manifest</Btn>
+            <Btn onClick={() => setShowRun(true)} title="Sync, compile and run on a connected device"><MonitorSmartphone size={12} />Run on device</Btn>
             <Btn primary onClick={buildNow} disabled={build.running}><Hammer size={12} />{build.running ? 'Building…' : 'Build'}</Btn>
           </div>
         </div>
@@ -159,6 +162,7 @@ export default function CodeWorkspace() {
       </div>
       {prompt && <PromptModal title={prompt.title} label={prompt.kind === 'rename' ? 'New path (relative to project)' : 'Name'} initial={prompt.initial} onSubmit={doPrompt} onClose={() => setPrompt(null)} />}
       {showNew && <NewProject onClose={() => setShowNew(false)} />}
+      {showRun && project && <RemoteRunPanel project={project} onClose={() => setShowRun(false)} />}
       {showManifest && project && <ManifestEditor pid={project.id} sources={tabs.map((t) => t.path)} onClose={() => setShowManifest(false)} />}
     </div>
   )

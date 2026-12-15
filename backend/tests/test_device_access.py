@@ -475,6 +475,16 @@ def test_remote_compile_and_run_project(client, dev):
     assert j["status"] == "failed" and j["exit_code"] != 0 and any("error" in l for l in lines)
 
 
+def test_tilde_remote_dir_is_expanded(client, dev):
+    p = client.post("/api/projects", json={"name": f"tilde-{time.time_ns()}", "template": "qnx_hello", "platform": "generic", "arch": "x86_64"}).json()
+    rd = f"~/pl-tilde-{time.time_ns()}"
+    r = client.post("/api/exec/run", json={"project_id": p["id"], "target_id": dev["id"], "remote_dir": rd, "action": "compile_run"}).json()
+    j, lines = _wait_job(client, r["id"])
+    assert j["status"] == "success" and any("Hello from PocketLink" in l for l in lines), lines
+    assert os.path.isdir(os.path.expanduser(rd))                      # really created under the home dir, not a literal '~' directory
+    shutil.rmtree(os.path.expanduser(rd))
+
+
 def test_remote_run_stop(client, dev):
     r = client.post("/api/exec/run", json={"target_id": dev["id"], "remote_dir": "/tmp", "action": "custom", "command": "echo started; sleep 60"}).json()
     time.sleep(1.5)

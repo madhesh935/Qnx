@@ -59,5 +59,50 @@ Legend: ✅ implemented and verified here · 🟡 implemented, only partly verif
 2. No serial hardware / boards in the test environment.
 3. GitHub token permission (push refused).
 
+
+
+---
+# Extension: Universal USB Device Access & Remote Engineering Studio
+
+_Scope note: the extension spec was cut off in section 22 (QNX integration requirements). Sections 1-21 were implemented; the QNX
+requirements that were visible (SDP detection, QCC build, deployment, remote terminal/file manager, IPC, real-time analysis) are preserved
+and integrated (QNX adapter, SSH terminal and SFTP work against QNX targets that run sshd)._
+
+## Verification summary (extension)
+| Check | Result |
+|---|---|
+| Backend pytest: now **73 tests** (35+ new device-access tests against a real local `sshd`, a real PTY, real Xvfb + `x11vnc`, real `apt`, real `/proc`) | ✅ 73 passed |
+| Frontend `tsc --noEmit`, `vite build` | ✅ |
+| Electron + Playwright e2e of every new page against the same real services | see "Extension UI end-to-end" below |
+| Anything needing a real Raspberry Pi / BeagleBone / Jetson / MCU / USB cable | ⛔ **not verified** (no USB bus in the test container) |
+
+## Phase status
+| # | Phase | Status |
+|---|---|---|
+| 1 | Universal USB discovery (sysfs, Windows PnP, macOS system_profiler, PyUSB fallback, PySerial, psutil; live connect/disconnect events; manual confirmation) | ✅ logic verified with fake sysfs trees + watcher tests; 🟡 Windows/macOS code paths never run; no real USB device was attached |
+| 2 | Direct USB Raspberry Pi: USB-net interface detection (CDC-ECM/RNDIS/NCM), candidate address probing (ARP/known defaults/small-subnet scan/mDNS), SSH banner probe, adapter diagnostics, gadget-mode setup wizard, auto-reconnect on demand | ✅ probing/diagnostics/wizard verified; ⛔ the actual USB gadget link needs hardware |
+| 3 | Remote desktop: VNC detection, SSH-tunnelled noVNC (no exposed port), multi-session, scaling, quality, fullscreen, screenshot, clipboard, reconnect, Lite/no-desktop explanation | ✅ RFB handshake through the tunnel verified with real x11vnc; WayVNC/RealVNC on a real Pi ⛔ |
+| 4 | Remote terminal: xterm.js + Paramiko PTY + WebSocket, tabs, resize, history, copy/paste, logging (0600), auto-reconnect, shell selection, serial console tabs | ✅ PTY size/resize/logging verified; serial-console tab verified only via the pty-based Serial Monitor tests |
+| 5 | Raspberry Pi Connect: status, install guidance, documented `rpi-connect` CLI actions (whitelist), sign-in link handling, official pages in system browser (allow-listed) | 🟡 logic verified with a labelled `rpi-connect` test double; ⛔ real service/CLI output format unverified |
+| 6 | File explorer: dual-pane SFTP, upload/download (files + folders, progress, cancel), mkdir/rename/move/delete(confirm)/chmod/properties/search, Monaco editing + save + run | ✅ verified over real SFTP |
+| 7 | Hardware monitoring: CPU/freq/temp/RAM/storage/uptime/network throughput/processes/load/OS/USB/IPs, live charts, configurable interval; QNX adapter | ✅ Linux verified against real /proc (values compared with the source); QNX parsing ⛔ unverified |
+| 8 | GPIO controller: 40-pin header map, live state, input/output/pull, change monitor, toggle test, power/ground/ID pins protected, output confirmation, **Pi 5 backend rules** (pinctrl/libgpiod only) | 🟡 command construction/parsing verified with a labelled `pinctrl` test double; ⛔ never run on a real Pi |
+| 9 | Peripherals: UART (log), I2C scan/read, SPI transfer, hardware PWM (sysfs), external ADC via IIO (no native Pi ADC claimed) | 🟡 validation/safety/error paths verified on a real host; PWM/ADC verified against fake sysfs trees; ⛔ no real peripherals |
+| 10 | Remote programming: toolchain detection, project sync, remote compile/run, live output, stop, saved logs; QNX cross-compile flow untouched | ✅ verified (C compile+run, failing build, stop, `~` expansion) over real SSH |
+| 11 | OS provisioning: boot-partition configuration (ssh, userconfig.txt hash, first-boot script, gadget overlay/cmdline, Wi-Fi as derived PSK), image validation, disk listing (system disks excluded), Imager hand-off | ✅ file generation verified on a temp boot dir; ⛔ boot behaviour on a real Pi unverified. **Raw disk writing intentionally NOT implemented** (see below) |
+| 12 | Package & service manager (apt/dnf/yum/pacman/opkg/apk, systemd) with approval + sudo | ✅ real apt install/remove verified; systemd correctly reported absent in the container; service actions verified via command-capturing double |
+| 13 | USB internet sharing (diagnostics, instructions, NetworkManager apply with confirmation) | 🟡 diagnostics verified; apply path reports "nmcli missing" here; Windows ICS/macOS = instructions only |
+| 14 | Multi-device dashboard with capability-filtered quick actions | ✅ |
+| 15 | Navigation regrouped into five sections | ✅ |
+| 16 | Backend structure (`devices/`, `adapters/`, `remote_access/`, `hardware/`, `provisioning/`) | ✅ |
+| 21 | Security: host-key pinning, encrypted credentials, localhost-only, **authenticated WebSockets** (token + origin; session ids), restricted Electron external-URL allow-list, path validation (local roots), privileged-operation confirmations (HTTP 428), audit log (secrets scrubbed), session cleanup | ✅ see tests |
+
+## Honest limitations / decisions
+* **No raw image writer.** A bug in one destroys user data and it cannot be tested safely here; the official Raspberry Pi Imager is launched instead (spec-sanctioned fallback). PocketLink still validates images and lists candidate drives.
+* **Capability matrix is documentation-derived.** E.g. Raspberry Pi 5: USB-C is power-only → gadget mode "unsupported"; Pi 3: "unknown" (3A+ only); Pi 4/Zero: "supported with setup". None of this was verified on hardware.
+* `uname -m`/`pidin` based QNX monitoring and QNX power commands (`shutdown -b`) are unverified; QNX shutdown is deliberately not offered.
+* The sudo password, when needed, is sent once over SSH on stdin and never stored or logged (verified by test); key-based sudo is preferable.
+* Electron packaging of the new dependencies (xterm, noVNC) is built by Vite but `electron-builder` installers remain untested.
+
 ## Test log
 See `scripts/run-tests.sh`. Backend: `backend/tests/` (engines, toolchain+SSH, API). Last full run: 37 passed + frontend typecheck OK.

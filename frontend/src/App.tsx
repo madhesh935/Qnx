@@ -6,6 +6,16 @@ import BuildDeploy from './pages/BuildDeploy'
 import CodeWorkspace from './pages/CodeWorkspace'
 import CompatibilityScanner from './pages/CompatibilityScanner'
 import DeviceManager from './pages/DeviceManager'
+import FileExplorer from './pages/FileExplorer'
+import GpioController from './pages/GpioController'
+import HardwareMonitor from './pages/HardwareMonitor'
+import OSProvisioning from './pages/OSProvisioning'
+import PackageManager from './pages/PackageManager'
+import PeripheralManager from './pages/PeripheralManager'
+import PiConnect from './pages/PiConnect'
+import RemoteDesktop from './pages/RemoteDesktop'
+import RemoteTerminal from './pages/RemoteTerminal'
+import USBConnect from './pages/USBConnect'
 import HardwareIntelligence from './pages/HardwareIntelligence'
 import IpcInspector from './pages/IpcInspector'
 import MigrationStudio from './pages/MigrationStudio'
@@ -19,7 +29,7 @@ import { initBackend } from './services/api'
 import { useApp, type PageId } from './stores/app'
 
 const PAGES: Record<PageId, () => ReactNode> = {
-  overview: Overview, devices: DeviceManager, workspace: CodeWorkspace, hardware: HardwareIntelligence, scanner: CompatibilityScanner,
+  overview: Overview, devices: DeviceManager, usb: USBConnect, desktop: RemoteDesktop, terminal: RemoteTerminal, files: FileExplorer, piconnect: PiConnect, monitor: HardwareMonitor, gpio: GpioController, periph: PeripheralManager, provision: OSProvisioning, packages: PackageManager, workspace: CodeWorkspace, hardware: HardwareIntelligence, scanner: CompatibilityScanner,
   migration: MigrationStudio, build: BuildDeploy, realtime: RealTimeAnalyzer, ipc: IpcInspector, vlab: VirtualLab, serial: SerialMonitor, reports: Reports, settings: Settings,
 }
 

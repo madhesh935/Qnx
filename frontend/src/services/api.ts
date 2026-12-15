@@ -18,7 +18,9 @@ export const backendUrl = () => base
 
 export class ApiError extends Error {
   status: number
-  constructor(status: number, msg: string) { super(msg); this.status = status }
+  code?: string
+  data?: any
+  constructor(status: number, msg: string, code?: string, data?: any) { super(msg); this.status = status; this.code = code; this.data = data }
 }
 
 async function req<T>(method: string, path: string, body?: unknown): Promise<T> {
@@ -37,6 +39,7 @@ async function req<T>(method: string, path: string, body?: unknown): Promise<T> 
   try { data = text ? JSON.parse(text) : null } catch { data = text }
   if (!res.ok) {
     const d = data?.detail
+    if (d && typeof d === 'object' && !Array.isArray(d)) throw new ApiError(res.status, d.message ?? JSON.stringify(d), d.code, d)
     throw new ApiError(res.status, typeof d === 'string' ? d : d ? JSON.stringify(d) : `HTTP ${res.status}`)
   }
   return data as T

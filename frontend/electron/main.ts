@@ -83,12 +83,18 @@ function stopBackend(): Promise<void> {
   })
 }
 
+/** Only official Raspberry Pi / QNX / Espressif documentation and sign-in pages may be opened in the system browser. */
+const ALLOWED_HOSTS = [/^connect\.raspberrypi\.com$/, /^(www\.)?raspberrypi\.com$/, /^www\.qnx\.com$/, /^docs\.espressif\.com$/, /^docs\.arduino\.cc$/]
+function externalAllowed(u: string): boolean {
+  try { const x = new URL(u); return x.protocol === 'https:' && ALLOWED_HOSTS.some((r) => r.test(x.hostname)) } catch { return false }
+}
+
 async function createWindow(): Promise<void> {
   const win = new BrowserWindow({
     width: 1480, height: 920, minWidth: 1100, minHeight: 700, backgroundColor: '#0b1220', title: 'PocketLink',
     webPreferences: { preload: path.join(__dirname, 'preload.cjs'), contextIsolation: true, nodeIntegration: false, sandbox: true },
   })
-  win.webContents.setWindowOpenHandler(({ url }) => { shell.openExternal(url); return { action: 'deny' } })
+  win.webContents.setWindowOpenHandler(({ url }) => { if (externalAllowed(url)) shell.openExternal(url); return { action: 'deny' } })
   win.setMenuBarVisibility(false)
   const dev = process.env.VITE_DEV_SERVER_URL
   if (dev) await win.loadURL(dev)

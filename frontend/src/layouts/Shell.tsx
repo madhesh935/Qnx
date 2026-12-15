@@ -1,15 +1,22 @@
-import { Activity, BarChart3, Boxes, Check, ChevronsLeft, ChevronsRight, Code2, Cpu, FileText, FlaskConical, GitCompare, Hammer, Layers, MonitorSmartphone, Network, ScanSearch, Settings as Cog, Terminal, Trash2, Bell, X } from 'lucide-react'
+import { Cable, CircuitBoard, Cloud, FolderTree, Gauge, HardDriveDownload, MonitorUp, Package, SquareTerminal, Usb, Activity, BarChart3, Boxes, Check, ChevronsLeft, ChevronsRight, Code2, Cpu, FileText, FlaskConical, GitCompare, Hammer, Layers, MonitorSmartphone, Network, ScanSearch, Settings as Cog, Terminal, Trash2, Bell, X } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { cx } from '../components/ui'
 import { useApp, type PageId } from '../stores/app'
 
-const NAV: { id: PageId; label: string; icon: any }[] = [
-  { id: 'overview', label: 'Overview', icon: Activity }, { id: 'devices', label: 'Device Manager', icon: MonitorSmartphone },
-  { id: 'workspace', label: 'Code Workspace', icon: Code2 }, { id: 'hardware', label: 'Hardware Intelligence', icon: Cpu },
-  { id: 'scanner', label: 'Compatibility Scanner', icon: ScanSearch }, { id: 'migration', label: 'Migration Studio', icon: GitCompare },
-  { id: 'build', label: 'Build & Deploy', icon: Hammer }, { id: 'realtime', label: 'Real-Time Analyzer', icon: BarChart3 },
-  { id: 'ipc', label: 'IPC Inspector', icon: Network }, { id: 'vlab', label: 'Virtual Lab', icon: FlaskConical },
-  { id: 'serial', label: 'Serial Monitor', icon: Terminal }, { id: 'reports', label: 'Engineering Reports', icon: FileText }, { id: 'settings', label: 'Settings', icon: Cog },
+const GROUPS: { title: string | null; items: { id: PageId; label: string; icon: any }[] }[] = [
+  { title: null, items: [{ id: 'overview', label: 'Overview', icon: Activity }] },
+  { title: 'Device Access', items: [
+    { id: 'devices', label: 'Device Manager', icon: MonitorSmartphone }, { id: 'usb', label: 'USB Direct Connect', icon: Usb }, { id: 'desktop', label: 'Remote Desktop', icon: MonitorUp },
+    { id: 'terminal', label: 'Remote Terminal', icon: SquareTerminal }, { id: 'files', label: 'File Explorer', icon: FolderTree }, { id: 'piconnect', label: 'Raspberry Pi Connect', icon: Cloud }] },
+  { title: 'Hardware Engineering', items: [
+    { id: 'monitor', label: 'Hardware Monitor', icon: Gauge }, { id: 'gpio', label: 'GPIO Controller', icon: CircuitBoard }, { id: 'periph', label: 'Peripheral Manager', icon: Cable }, { id: 'serial', label: 'Serial Monitor', icon: Terminal }] },
+  { title: 'Software Development', items: [
+    { id: 'workspace', label: 'Code Workspace', icon: Code2 }, { id: 'hardware', label: 'Hardware Intelligence', icon: Cpu }, { id: 'scanner', label: 'Compatibility Scanner', icon: ScanSearch },
+    { id: 'migration', label: 'Migration Studio', icon: GitCompare }, { id: 'build', label: 'Build & Deploy', icon: Hammer }] },
+  { title: 'QNX Engineering', items: [
+    { id: 'realtime', label: 'Real-Time Analyzer', icon: BarChart3 }, { id: 'ipc', label: 'IPC Inspector', icon: Network }, { id: 'vlab', label: 'Virtual Lab', icon: FlaskConical }] },
+  { title: 'System Management', items: [
+    { id: 'provision', label: 'OS Provisioning', icon: HardDriveDownload }, { id: 'packages', label: 'Package Manager', icon: Package }, { id: 'reports', label: 'Engineering Reports', icon: FileText }, { id: 'settings', label: 'Settings', icon: Cog }] },
 ]
 
 function Sidebar() {
@@ -20,12 +27,17 @@ function Sidebar() {
         <Layers size={18} className="text-accent shrink-0" />
         {!collapsed && <div className="leading-tight"><div className="font-semibold tracking-wide text-slate-100">PocketLink</div><div className="text-[9px] uppercase tracking-widest text-mute">QNX engineering studio</div></div>}
       </div>
-      <nav className="flex-1 py-2 overflow-auto">
-        {NAV.map((n) => (
-          <button key={n.id} title={n.label} onClick={() => setPage(n.id)}
-            className={cx('w-full flex items-center gap-2.5 px-3 py-2 text-left text-[12.5px] border-l-2', page === n.id ? 'border-accent bg-ink-800 text-accent' : 'border-transparent text-slate-400 hover:bg-ink-800/60 hover:text-slate-200')}>
-            <n.icon size={15} className="shrink-0" />{!collapsed && <span className="truncate">{n.label}</span>}
-          </button>
+      <nav className="flex-1 py-1 overflow-auto">
+        {GROUPS.map((g, gi) => (
+          <div key={gi}>
+            {g.title && (collapsed ? <div className="mx-3 my-1.5 border-t border-ink-700" /> : <div className="px-3 pt-3 pb-1 text-[9px] uppercase tracking-[0.14em] text-mute/70">{g.title}</div>)}
+            {g.items.map((n) => (
+              <button key={n.id} title={n.label} onClick={() => setPage(n.id)}
+                className={cx('w-full flex items-center gap-2.5 px-3 py-[7px] text-left text-[12.5px] border-l-2', page === n.id ? 'border-accent bg-ink-800 text-accent' : 'border-transparent text-slate-400 hover:bg-ink-800/60 hover:text-slate-200')}>
+                <n.icon size={15} className="shrink-0" />{!collapsed && <span className="truncate">{n.label}</span>}
+              </button>
+            ))}
+          </div>
         ))}
       </nav>
       <button onClick={toggleSidebar} className="h-9 border-t border-ink-700 text-mute hover:text-white flex items-center justify-center" title="Collapse sidebar">

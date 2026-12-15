@@ -3,6 +3,7 @@ import { useState } from 'react'
 import { Badge, Banner, Btn, Card, Field, Kv, LoadState, Modal, Page } from '../components/ui'
 import { useAsync } from '../hooks/useAsync'
 import { api } from '../services/api'
+import { DeviceDashboard } from '../components/DeviceDashboard'
 import { useApp } from '../stores/app'
 import type { Target } from '../types'
 
@@ -88,8 +89,9 @@ export default function DeviceManager() {
   const confirmBoard = async (p: any, board: string) => { if (!board) return; await api.post('/devices/serial/confirm', { port: p.port, board_id: board, serial_number: p.serial_number, vid_pid: p.vid ? `${p.vid}:${p.pid}` : null }); notify('success', `${p.port} confirmed as ${board}`); ports.reload() }
 
   return (
-    <Page title="Device Manager" subtitle="USB serial devices and remote QNX targets. Nothing is assumed: values that cannot be retrieved are shown as unavailable."
+    <Page title="Device Manager" subtitle="All registered and connected devices — Raspberry Pi, Linux boards, QNX targets, ESP32/Arduino and other serial devices. Nothing is assumed: values that cannot be retrieved are shown as unavailable."
       actions={<Btn primary onClick={() => setForm({})}><Plus size={12} />Register target</Btn>}>
+      <DeviceDashboard />
       <Card title="Remote targets (SSH)">
         <LoadState loading={false} error={null} empty={targets.length === 0} emptyText="No targets registered. Register a QNX target (QEMU or Raspberry Pi 5). SSH is not enabled in every QNX image — if yours has no sshd use manual deployment in Build & Deploy.">
           <table className="w-full text-xs"><thead><tr><th className="th">Name</th><th className="th">Address</th><th className="th">Type</th><th className="th">Arch</th><th className="th">Host key</th><th className="th">Last test</th><th className="th" /></tr></thead><tbody>

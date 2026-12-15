@@ -35,6 +35,14 @@ def _rpath(p: str) -> str:
     return posixpath.normpath(p) if p != "~" else "~"
 
 
+def expand(s: paramiko.SFTPClient, path: str) -> str:
+    """Expand a leading ~ against the remote user's home directory (SFTP does not do this itself)."""
+    if path == "~" or path.startswith("~/"):
+        home = s.normalize(".")
+        return home if path == "~" else posixpath.join(home, path[2:])
+    return path
+
+
 def _sftp(target_id: int) -> paramiko.SFTPClient:
     try:
         return ssh.client(target_id).open_sftp()

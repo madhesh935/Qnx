@@ -40,13 +40,14 @@ class SettingsIn(BaseModel):
     default_remote_dir: str | None = None
     ai_api_key: str | None = None
     ai_model: str | None = None
+    local_roots: list[str] | None = None
 
 
 @router.get("/settings")
 def get_settings():
     return {"qnx_sdp_dir": db.get_setting("qnx_sdp_dir", ""), "idf_path": db.get_setting("idf_path", ""),
             "default_remote_dir": db.get_setting("default_remote_dir", "/tmp/pocketlink"),
-            "ai_api_key_set": bool(db.get_setting("ai_api_key_enc")), "ai_model": db.get_setting("ai_model", "claude-sonnet-5-5")}
+            "local_roots": db.get_setting("local_roots", []), "ai_api_key_set": bool(db.get_setting("ai_api_key_enc")), "ai_model": db.get_setting("ai_model", "claude-sonnet-5-5")}
 
 
 @router.put("/settings")
@@ -57,6 +58,11 @@ def put_settings(s: SettingsIn):
             if k in ("qnx_sdp_dir", "idf_path") and v and not os.path.isdir(v):
                 raise HTTPException(400, f"{k}: directory does not exist: {v}")
             db.set_setting(k, v)
+    if s.local_roots is not None:
+        bad = [r for r in s.local_roots if not os.path.isdir(r)]
+        if bad:
+            raise HTTPException(400, f"not a directory: {bad[0]}")
+        db.set_setting("local_roots", [os.path.realpath(r) for r in s.local_roots])
     if s.ai_api_key is not None:
         db.set_setting("ai_api_key_enc", sec.encrypt(s.ai_api_key) if s.ai_api_key else "")
     REGISTRY["qnx"]._env_cache = None

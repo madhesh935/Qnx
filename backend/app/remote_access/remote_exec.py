@@ -34,6 +34,7 @@ def sync_project(target_id: int, project_dir: Path, remote_dir: str, on_progress
     s = c.open_sftp()
     n = size = 0
     try:
+        remote_dir = sm.expand(s, remote_dir)
         sm._mkdirs(s, remote_dir)
         for p in sorted(project_dir.rglob("*")):
             rel = p.relative_to(project_dir)
@@ -73,7 +74,8 @@ def _run(jid: int, target_id: int, command: str, cwd: str, sudo_password: str | 
         chan.set_combine_stderr(True)
         _chans[jid] = chan
         q = shlex.quote
-        inner = f"cd {q(cwd)} && echo $$ > {j['pidfile']} && exec sh -c {q(command)}"
+        cd = '"$HOME"' if cwd == "~" else f'"$HOME"/{q(cwd[2:])}' if cwd.startswith("~/") else q(cwd)
+        inner = f"cd {cd} && echo $$ > {j['pidfile']} && exec sh -c {q(command)}"
         wrapped = f"sh -c {q(inner)}"
         stdin = None
         if use_sudo:

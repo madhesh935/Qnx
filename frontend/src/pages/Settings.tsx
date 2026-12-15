@@ -5,6 +5,15 @@ import { useAsync } from '../hooks/useAsync'
 import { api, backendUrl } from '../services/api'
 import { useApp } from '../stores/app'
 
+function AuditCard() {
+  const a = useAsync(() => api.get<any[]>('/audit?limit=60'), [])
+  return (
+    <Card title="Audit log (privileged and session actions — secrets are never recorded)" className="col-span-2" actions={<Btn onClick={a.reload}>Refresh</Btn>} bodyClass="max-h-64 overflow-auto !p-0">
+      <LoadState loading={a.loading} error={a.error} onRetry={a.reload} empty={!a.data?.length} emptyText="No audited actions yet.">
+        <table className="w-full text-xs"><tbody>{a.data?.map((e, i) => <tr key={i}><td className="td mono text-mute whitespace-nowrap">{e.ts}</td><td className="td mono">{e.action}</td><td className="td">{e.target ?? ''}</td><td className="td mono text-mute truncate max-w-[360px]">{JSON.stringify(e.details)}</td><td className="td">{e.ok ? '' : <span className="text-bad">denied/failed</span>}</td></tr>)}</tbody></table></LoadState></Card>
+  )
+}
+
 export default function Settings() {
   const s = useAsync(() => api.get<any>('/settings'), [])
   const { notify, refreshEnv, env } = useApp()
@@ -13,7 +22,7 @@ export default function Settings() {
   const pick = async (key: string) => { const p = await window.pocketlink?.selectFolder(); if (p) setF({ ...f, [key]: p }) }
   const save = async () => {
     try {
-      const body: any = { qnx_sdp_dir: f.qnx_sdp_dir, idf_path: f.idf_path, default_remote_dir: f.default_remote_dir, ai_model: f.ai_model }
+      const body: any = { local_roots: String(f.local_roots_text ?? (f.local_roots ?? []).join('\n')).split('\n').map((x: string) => x.trim()).filter(Boolean), qnx_sdp_dir: f.qnx_sdp_dir, idf_path: f.idf_path, default_remote_dir: f.default_remote_dir, ai_model: f.ai_model }
       if (f.ai_api_key) body.ai_api_key = f.ai_api_key
       await api.put('/settings', body); notify('success', 'Settings saved'); await refreshEnv(); s.reload()
     } catch (e) { notify('error', (e as Error).message) }
@@ -46,6 +55,9 @@ export default function Settings() {
               <Field label="Model"><input className="inp mono" value={f.ai_model ?? ''} onChange={(e) => setF({ ...f, ai_model: e.target.value })} /></Field>
             </div>
           </Card>
+          <Card title="File Explorer: allowed local folders" className="col-span-2">
+            <Field label="One folder per line" hint="The local pane of File Explorer can only reach your home directory, PocketLink workspaces/data, and the folders listed here."><textarea className="inp mono h-20" value={f.local_roots_text ?? (f.local_roots ?? []).join('\n')} onChange={(e) => setF({ ...f, local_roots_text: e.target.value })} /></Field></Card>
+          <AuditCard />
           <Card title="About" className="col-span-2"><div className="text-xs mono text-mute">Backend: {backendUrl()} · v{env?.app_version} · data: {env?.data_dir}</div></Card>
         </div>
       </LoadState>

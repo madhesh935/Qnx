@@ -28,6 +28,11 @@ round-trip times **on the target**, and produce evidence-based engineering repor
 | Hardware Abstraction Layer | `qnx/hal/pl_hal.h` GPIO/UART/SPI/I2C/PWM/ADC/timer/thread/mutex API; POSIX backend (real timers/threads/UART); labelled in-memory **simulation** backend; unsupported ops return explicit errors |
 | Real-Time Analyzer | `latency_analyzer.c` (`clock_nanosleep` absolute, `SCHED_FIFO/RR`, effective policy read-back), results recorded on target and retrieved after the run; mean/min/max/P95/P99/σ, period deviation, deadline misses; fixed-priority response-time analysis |
 | IPC Inspector | `ipc_benchmark.c` — native `MsgSend/MsgReceive/MsgReply` between two processes on the target |
+| USB Direct Connect | Live USB/serial/network discovery, board identification (probable, never from VID/PID alone), USB-Ethernet gadget link probing + setup wizard, capability matrix |
+| Remote Desktop / Terminal / Files | noVNC through an SSH tunnel, xterm.js PTY sessions (SSH + serial), dual-pane SFTP with Monaco editing and run |
+| Raspberry Pi Connect | Status/guidance/official CLI actions; sessions open in the official web interface (optional, internet-based) |
+| Hardware Monitor / GPIO / Peripherals | Real telemetry charts, 40-pin GPIO header (Pi 5 aware, pin-safety), UART/I2C/SPI/PWM/ADC diagnostics |
+| OS Provisioning / Packages / Services | Headless Pi card configuration, image validation, Imager hand-off, apt/systemd management with approvals |
 | Virtual Lab | Detects QEMU, launches **your** QNX image, forwards SSH port (no QNX image is bundled) |
 | Serial Monitor | Live PySerial ⇄ WebSocket terminal |
 | Reports | Markdown/HTML engineering reports built from stored evidence, with provenance legend |

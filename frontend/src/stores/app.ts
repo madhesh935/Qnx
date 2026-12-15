@@ -2,7 +2,7 @@ import { create } from 'zustand'
 import { api } from '../services/api'
 import type { Notice, PLEvent, Project, Target } from '../types'
 
-export type PageId = 'overview' | 'devices' | 'workspace' | 'hardware' | 'scanner' | 'migration' | 'build' | 'realtime' | 'ipc' | 'vlab' | 'serial' | 'reports' | 'settings'
+export type PageId = 'overview' | 'devices' | 'usb' | 'desktop' | 'terminal' | 'files' | 'piconnect' | 'monitor' | 'gpio' | 'periph' | 'provision' | 'packages' | 'workspace' | 'hardware' | 'scanner' | 'migration' | 'build' | 'realtime' | 'ipc' | 'vlab' | 'serial' | 'reports' | 'settings'
 
 interface BuildState { id: number | null; running: boolean; project?: string; stage?: string }
 interface OpenRequest { path: string; line?: number; ts: number }
@@ -18,6 +18,8 @@ interface S {
   build: BuildState; lastDiagnostics: any[]; setBuild: (b: Partial<BuildState>) => void
   openReq: OpenRequest | null; openFile: (path: string, line?: number) => void
   lastEvent: PLEvent | null; onEvent: (e: PLEvent) => void
+  usbTick: number
+  conn: Record<number, { connected: boolean; facts?: any }>; setConn: (id: number, c: { connected: boolean; facts?: any }) => void
 }
 let nid = 1
 export const useApp = create<S>((set, get) => ({
@@ -45,7 +47,7 @@ export const useApp = create<S>((set, get) => ({
   termOpen: true, termHeight: 190, setTerm: (o, h) => set((s) => ({ termOpen: o, termHeight: h ?? s.termHeight })),
   build: { id: null, running: false }, lastDiagnostics: [], setBuild: (b) => set((s) => ({ build: { ...s.build, ...b } })),
   openReq: null, openFile: (path, line) => { set({ openReq: { path, line, ts: Date.now() } }); get().setPage('workspace') },
-  lastEvent: null,
+  lastEvent: null, usbTick: 0, conn: {}, setConn: (id, c) => set((st) => ({ conn: { ...st.conn, [id]: { ...st.conn[id], ...c } } })),
   onEvent: (e) => {
     const s = get()
     set({ lastEvent: e })
@@ -60,5 +62,11 @@ export const useApp = create<S>((set, get) => ({
     else if (e.kind === 'deploy.done') s.notify(e.status === 'success' ? 'success' : 'error', `Execution #${e.id} ${e.status} (${e.provenance})`)
     else if (e.kind === 'bench.done') s.notify(e.status === 'success' ? 'success' : 'error', `Benchmark #${e.id} ${e.status} (${e.provenance})`)
     else if (e.kind === 'vlab.line') s.pushTerm(e.line, 'vlab')
+    else if (e.kind === 'device.connected') { set({ usbTick: s.usbTick + 1 }); s.notify('info', `USB device connected: ${e.device?.name ?? 'unknown'}`) }
+    else if (e.kind === 'device.disconnected') { set({ usbTick: s.usbTick + 1 }); s.notify('warn', `USB device disconnected: ${e.device?.name ?? 'unknown'}`) }
+    else if (e.kind === 'netif.changed') { set({ usbTick: s.usbTick + 1 }); s.notify('info', `Network interface ${e.interface} ${e.is_up ? 'up' : 'down'} ${(e.ipv4 ?? []).join(', ')}`) }
+    else if (e.kind === 'exec.line') s.pushTerm(e.line, 'out')
+    else if (e.kind === 'exec.done') s.notify(e.status === 'success' ? 'success' : e.status === 'stopped' ? 'warn' : 'error', `Remote run ${e.status} (exit ${e.exit_code ?? '—'})`)
+    else if (e.kind === 'transfer.done') s.notify(e.status === 'done' ? 'success' : 'error', `Transfer ${e.status}${e.error ? ': ' + e.error : ''}`)
   },
 }))
